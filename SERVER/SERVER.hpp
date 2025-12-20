@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   SERVER.hpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/12/20 22:13:30 by ahalaoui          #+#    #+#             */
+/*   Updated: 2025/12/20 22:13:32 by ahalaoui         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #pragma once
 #include <sys/socket.h>      // socket(), bind(), listen(), accept(), send(), recv()
 #include <netinet/in.h>      // struct sockaddr_in, htons(), INADDR_ANY  ← MANDATORY on 42 Macs
