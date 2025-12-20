@@ -6,36 +6,63 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:22 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/20 22:12:23 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/20 23:32:24 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
-#include <sys/socket.h>      // socket(), bind(), listen(), accept(), send(), recv()
-#include <netinet/in.h>      // struct sockaddr_in, htons(), INADDR_ANY  ← MANDATORY on 42 Macs
-#include <netdb.h>           // getaddrinfo(), freeaddrinfo(), struct addrinfo
-#include <arpa/inet.h>       // inet_ntop(), inet_pton(), INET_ADDRSTRLEN
-#include <fcntl.h>           // fcntl(fd, F_SETFL, O_NONBLOCK)
-#include <poll.h>            // poll(), struct pollfd  ← your entire life
-#include <unistd.h>          // close()
-#include <cstring>           // memset(), strlen()
-#include <string>            // std::string
-#include <vector>            // std::vector<pollfd>
-#include <map>               // std::map<int, Client>
-#include <iostream>          // debugging only
-#include <csignal>           // signal(SIGPIPE, SIG_IGN)
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <unistd.h>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <map>
+#include <iostream>
+#include <csignal>
 #include <exception>
 
-class Client{
-	private:
-	int         fd;   
+class Client {
+private:
+    int         fd;   
     std::string recv_buffer;
     std::string send_buffer;
     std::string nickname;
     std::string username;
     std::string realname;
     bool        registered;
-	public:
-		Client();
-		Client(int fd);
+    bool        pass_ok;
+
+public:
+    Client();
+    Client(int fd);
+    
+    // Getters
+    int getFd() const { return fd; }
+    std::string getNickname() const { return nickname; }
+    std::string getUsername() const { return username; }
+    std::string getRealname() const { return realname; }
+    std::string getRecvBuffer() const { return recv_buffer; }
+    bool isRegistered() const { return registered; }
+    bool isPassOk() const { return pass_ok; }
+    std::string getPrefix() const {
+        return nickname + "!" + username + "@localhost";
+    }
+    
+    // Setters
+    void setNickname(const std::string& nick) { nickname = nick; }
+    void setUsername(const std::string& user) { username = user; }
+    void setRealname(const std::string& real) { realname = real; }
+    void setRegistered(bool reg) { registered = reg; }
+    void setPassOk(bool ok) { pass_ok = ok; }
+    
+    // Buffer management
+    void appendToRecvBuffer(const std::string& data) { recv_buffer += data; }
+    void clearRecvBuffer() { recv_buffer.clear(); }
+    void appendToSendBuffer(const std::string& data) { send_buffer += data; }
+    void clearSendBuffer() { send_buffer.clear(); }
 };

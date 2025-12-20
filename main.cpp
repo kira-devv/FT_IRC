@@ -6,11 +6,11 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:14:31 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/20 22:15:09 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/20 22:50:45 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "SERVER/SERVER.hpp"
+#include "SERVER.hpp"
 #include <csignal> 
 
 volatile bool g_stop = false;

@@ -1,31 +1,38 @@
-NAME =  ircserv
-SOURCES = 	main.cpp 
-			SERVER.cpp
-			Client.cpp
-			Channel.cpp
-			INVITE.cpp
-			JOIN.cpp
-			KICK.cpp
-			MODE.cpp
-			PRIVMSG.cpp
-			TOPIC.cpp
+NAME = ircserv
+BOT = ircbot
 
-FLAGS = -Wall -Wextra -Werror -std=c++98
-OBJ = $(SOURCES:.cpp=.o)
-HEADER = SERVER.hpp Client.hpp Channel.hpp INVITE.hpp
-%.o: %.cpp $(HEADER)
-	c++ $(FLAGS) -c $< -o $@
+CXX = c++
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 
-$(NAME): $(OBJ) 
-	c++ $(FLAGS) $(OBJ) -o $(NAME)
 
-all: $(NAME)
+SERVER_SRCS = main.cpp \
+              SERVER.cpp \
+              Client.cpp \
+              channel.cpp
+
+SERVER_OBJS = $(SERVER_SRCS:.cpp=.o)
+
+
+BOT_SRCS = bot.cpp
+BOT_OBJS = $(BOT_SRCS:.cpp=.o)
+
+all: $(NAME) $(BOT)
+
+$(NAME): $(SERVER_OBJS)
+	$(CXX) $(CXXFLAGS) $(SERVER_OBJS) -o $(NAME)
+
+$(BOT): $(BOT_OBJS)
+	$(CXX) $(CXXFLAGS) $(BOT_OBJS) -o $(BOT)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ)
+	rm -f $(SERVER_OBJS) $(BOT_OBJS)
 
 fclean: clean
-	rm -f $(NAME)
+	rm -f $(NAME) $(BOT)
 
 re: fclean all
 
+.PHONY: all clean fclean re

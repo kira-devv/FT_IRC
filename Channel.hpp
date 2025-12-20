@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:17 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/20 22:12:18 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/20 23:34:13 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ private:
     int user_limit;                  // +l (0 = no limit)
 
 public:
+    Channel();
     Channel(const std::string& name);
     
     // Member management
