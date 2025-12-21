@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/20 23:05:22 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/21 23:39:32 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -571,6 +571,9 @@ void Server::removeClientFromAllChannels(int fd) {
     }
 }
 
+
+
+
 void Server::processCommand(int fd, const std::string& line) {
     std::istringstream iss(line);
     std::string command;
@@ -639,26 +642,24 @@ void Server::handleClientData(int fd) {
     clients[fd].appendToRecvBuffer(buffer);
 }
 
-void Server::run() {
+void Server::run()
+{
     struct pollfd tmp;
     tmp.fd = socket_fd;
     tmp.events = POLLIN;
     tmp.revents = 0;
     poll_fds.push_back(tmp);
-    
-    while (!g_stop) {
+    while (!g_stop)
+    {
         int poll_count = poll(poll_fds.data(), poll_fds.size(), 100);
-        
         if (poll_count == -1) {
             if (g_stop) break;
             perror("poll");
             break;
         }
-        
         if (poll_fds[0].revents & POLLIN) {
             acceptnewclient();
         }
-        
         for (size_t i = 1; i < poll_fds.size(); ++i) {
             if (poll_fds[i].revents & POLLIN) {
                 handleClientData(poll_fds[i].fd);
@@ -667,8 +668,10 @@ void Server::run() {
     }
 }
 
-Server::~Server() {
-    for (std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); ++it) {
+Server::~Server()
+{
+    for (std::map<int, Client>::iterator it = clients.begin(); it != clients.end(); ++it)
+    {
         close(it->first);
     }
     clients.clear();
