@@ -5,7 +5,16 @@ CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 SERVER_SRCS = main.cpp \
               SERVER.cpp \
               Client.cpp \
-              channel.cpp
+              channel.cpp \
+              join.cpp \
+              part.cpp \
+              invit.cpp \
+              quit.cpp \
+              kick.cpp \
+              mode.cpp \
+              privmsg.cpp \
+              topic.cpp \
+
 SERVER_OBJS = $(SERVER_SRCS:.cpp=.o)
 BOT_SRCS = bot.cpp
 BOT_OBJS = $(BOT_SRCS:.cpp=.o)
