@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:40:32 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/21 23:28:26 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/22 00:17:30 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,9 @@
 #include <cstdlib>
 #include <ctime>
 
-class Bot {
-private:
+class Bot
+{
+    private:
     int sockfd;
     std::string server_ip;
     std::string port;
@@ -152,13 +153,11 @@ public:
         memset(&hints, 0, sizeof(hints));
         hints.ai_family = AF_UNSPEC;
         hints.ai_socktype = SOCK_STREAM;
-        
         if (getaddrinfo(server_ip.c_str(), port.c_str(), &hints, &res) != 0)
         {
             std::cerr << "getaddrinfo failed" << std::endl;
             return false;
         }
-        
         sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
         if (sockfd < 0)
         {
@@ -177,37 +176,35 @@ public:
         std::cout << "Connected to server" << std::endl;
         return true;
     }
-    
-    void authenticate() {
+    void authenticate()
+    {
         sendMsg("PASS " + password);
         sendMsg("NICK " + nickname);
         sendMsg("USER " + username + " 0 * :IRC Bot");
     }
-    
-    void joinChannel(const std::string& channel) {
+    void joinChannel(const std::string& channel)
+    {
         sendMsg("JOIN " + channel);
     }
-    
-    void run() {
+    void run()
+    {
         char buffer[512];
         std::string recv_buffer;
-        
-        while (true) {
+        while (true)
+        {
             memset(buffer, 0, sizeof(buffer));
             ssize_t n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
-            
-            if (n <= 0) {
+            if (n <= 0)
+            {
                 std::cout << "Connection closed" << std::endl;
                 break;
             }
-            
             recv_buffer += std::string(buffer);
-            
             size_t pos;
-            while ((pos = recv_buffer.find("\r\n")) != std::string::npos) {
+            while ((pos = recv_buffer.find("\r\n")) != std::string::npos)
+            {
                 std::string line = recv_buffer.substr(0, pos);
                 recv_buffer = recv_buffer.substr(pos + 2);
-                
                 if (!line.empty())
                     handleMessage(line);
             }
