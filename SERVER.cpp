@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/21 23:39:32 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/21 23:42:41 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -160,74 +160,7 @@ void Server::sendWelcome(int fd) {
     sendToClient(fd, ":server 004 " + nick + " server 1.0 io itkol");
 }
 
-void Server::handleJOIN(int fd, const std::vector<std::string>& params) {
-    if (!clients[fd].isRegistered()) {
-        sendToClient(fd, ":server 451 * :You have not registered");
-        return;
-    }
-    if (params.empty()) {
-        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " JOIN :Not enough parameters");
-        return;
-    }
-    
-    std::vector<std::string> channel_names = split(params[0], ',');
-    std::vector<std::string> keys;
-    if (params.size() > 1)
-        keys = split(params[1], ',');
-    
-    for (size_t i = 0; i < channel_names.size(); ++i) {
-        std::string ch_name = channel_names[i];
-        if (ch_name[0] != '#' && ch_name[0] != '&') {
-            sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
-            continue;
-        }
-        
-        bool is_new = (channels.find(ch_name) == channels.end());
-        if (is_new) {
-            channels[ch_name] = Channel(ch_name);
-            channels[ch_name].addMember(fd);
-            channels[ch_name].addOperator(fd);
-        } else {
-            Channel& ch = channels[ch_name];
-            if (ch.isMember(fd))
-                continue;
-            if (ch.isInviteOnly() && !ch.isInvited(fd)) {
-                sendToClient(fd, ":server 473 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+i)");
-                continue;
-            }
-            if (ch.hasPassword()) {
-                std::string key = (i < keys.size()) ? keys[i] : "";
-                if (key != ch.getPassword()) {
-                    sendToClient(fd, ":server 475 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+k)");
-                    continue;
-                }
-            }
-            if (ch.getUserLimit() > 0 && ch.getMemberCount() >= (size_t)ch.getUserLimit()) {
-                sendToClient(fd, ":server 471 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+l)");
-                continue;
-            }
-            ch.addMember(fd);
-            ch.removeInvite(fd);
-        }
-        
-        std::string join_msg = ":" + clients[fd].getPrefix() + " JOIN :" + ch_name;
-        sendToChannel(ch_name, join_msg);
-        
-        if (!channels[ch_name].getTopic().empty()) {
-            sendToClient(fd, ":server 332 " + clients[fd].getNickname() + " " + ch_name + " :" + channels[ch_name].getTopic());
-        }
-        
-        std::string names = ":server 353 " + clients[fd].getNickname() + " = " + ch_name + " :";
-        const std::set<int>& members = channels[ch_name].getMembers();
-        for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it) {
-            if (channels[ch_name].isOperator(*it))
-                names += "@";
-            names += clients[*it].getNickname() + " ";
-        }
-        sendToClient(fd, names);
-        sendToClient(fd, ":server 366 " + clients[fd].getNickname() + " " + ch_name + " :End of /NAMES list");
-    }
-}
+
 
 void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params) {
     if (!clients[fd].isRegistered()) {
@@ -264,91 +197,6 @@ void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params) {
     }
 }
 
-void Server::handleKICK(int fd, const std::vector<std::string>& params) {
-    if (!clients[fd].isRegistered()) {
-        sendToClient(fd, ":server 451 * :You have not registered");
-        return;
-    }
-    if (params.size() < 2) {
-        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " KICK :Not enough parameters");
-        return;
-    }
-    
-    std::string ch_name = params[0];
-    std::string target_nick = params[1];
-    std::string reason = (params.size() > 2) ? params[2] : clients[fd].getNickname();
-    
-    if (channels.find(ch_name) == channels.end()) {
-        sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
-        return;
-    }
-    
-    Channel& ch = channels[ch_name];
-    if (!ch.isMember(fd)) {
-        sendToClient(fd, ":server 442 " + clients[fd].getNickname() + " " + ch_name + " :You're not on that channel");
-        return;
-    }
-    if (!ch.isOperator(fd)) {
-        sendToClient(fd, ":server 482 " + clients[fd].getNickname() + " " + ch_name + " :You're not channel operator");
-        return;
-    }
-    
-    int target_fd = getFdByNick(target_nick);
-    if (target_fd == -1 || !ch.isMember(target_fd)) {
-        sendToClient(fd, ":server 441 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name + " :They aren't on that channel");
-        return;
-    }
-    
-    std::string kick_msg = ":" + clients[fd].getPrefix() + " KICK " + ch_name + " " + target_nick + " :" + reason;
-    sendToChannel(ch_name, kick_msg);
-    ch.removeMember(target_fd);
-    
-    if (ch.getMemberCount() == 0)
-        channels.erase(ch_name);
-}
-
-void Server::handleINVITE(int fd, const std::vector<std::string>& params) {
-    if (!clients[fd].isRegistered()) {
-        sendToClient(fd, ":server 451 * :You have not registered");
-        return;
-    }
-    if (params.size() < 2) {
-        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " INVITE :Not enough parameters");
-        return;
-    }
-    
-    std::string target_nick = params[0];
-    std::string ch_name = params[1];
-    
-    if (channels.find(ch_name) == channels.end()) {
-        sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
-        return;
-    }
-    
-    Channel& ch = channels[ch_name];
-    if (!ch.isMember(fd)) {
-        sendToClient(fd, ":server 442 " + clients[fd].getNickname() + " " + ch_name + " :You're not on that channel");
-        return;
-    }
-    if (ch.isInviteOnly() && !ch.isOperator(fd)) {
-        sendToClient(fd, ":server 482 " + clients[fd].getNickname() + " " + ch_name + " :You're not channel operator");
-        return;
-    }
-    
-    int target_fd = getFdByNick(target_nick);
-    if (target_fd == -1) {
-        sendToClient(fd, ":server 401 " + clients[fd].getNickname() + " " + target_nick + " :No such nick/channel");
-        return;
-    }
-    if (ch.isMember(target_fd)) {
-        sendToClient(fd, ":server 443 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name + " :is already on channel");
-        return;
-    }
-    
-    ch.addInvite(target_fd);
-    sendToClient(fd, ":server 341 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name);
-    sendToClient(target_fd, ":" + clients[fd].getPrefix() + " INVITE " + target_nick + " :" + ch_name);
-}
 
 void Server::handleTOPIC(int fd, const std::vector<std::string>& params) {
     if (!clients[fd].isRegistered()) {
@@ -528,6 +376,185 @@ void Server::handlePART(int fd, const std::vector<std::string>& params) {
     }
 }
 
+
+
+void Server::removeClientFromAllChannels(int fd) {
+    for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end();) {
+        if (it->second.isMember(fd)) {
+            it->second.removeMember(fd);
+            if (it->second.getMemberCount() == 0) {
+                std::map<std::string, Channel>::iterator to_erase = it;
+                ++it;
+                channels.erase(to_erase);
+                continue;
+            }
+        }
+        ++it;
+    }
+}
+
+
+/////////////////////////////////////////////////////////////////
+/// Join Kick Invit Quit
+/////////////////////////////////////////////////////////////////
+
+void Server::handleJOIN(int fd, const std::vector<std::string>& params) {
+    if (!clients[fd].isRegistered()) {
+        sendToClient(fd, ":server 451 * :You have not registered");
+        return;
+    }
+    if (params.empty()) {
+        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " JOIN :Not enough parameters");
+        return;
+    }
+    
+    std::vector<std::string> channel_names = split(params[0], ',');
+    std::vector<std::string> keys;
+    if (params.size() > 1)
+        keys = split(params[1], ',');
+    
+    for (size_t i = 0; i < channel_names.size(); ++i) {
+        std::string ch_name = channel_names[i];
+        if (ch_name[0] != '#' && ch_name[0] != '&') {
+            sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
+            continue;
+        }
+        
+        bool is_new = (channels.find(ch_name) == channels.end());
+        if (is_new) {
+            channels[ch_name] = Channel(ch_name);
+            channels[ch_name].addMember(fd);
+            channels[ch_name].addOperator(fd);
+        } else {
+            Channel& ch = channels[ch_name];
+            if (ch.isMember(fd))
+                continue;
+            if (ch.isInviteOnly() && !ch.isInvited(fd)) {
+                sendToClient(fd, ":server 473 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+i)");
+                continue;
+            }
+            if (ch.hasPassword()) {
+                std::string key = (i < keys.size()) ? keys[i] : "";
+                if (key != ch.getPassword()) {
+                    sendToClient(fd, ":server 475 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+k)");
+                    continue;
+                }
+            }
+            if (ch.getUserLimit() > 0 && ch.getMemberCount() >= (size_t)ch.getUserLimit()) {
+                sendToClient(fd, ":server 471 " + clients[fd].getNickname() + " " + ch_name + " :Cannot join channel (+l)");
+                continue;
+            }
+            ch.addMember(fd);
+            ch.removeInvite(fd);
+        }
+        
+        std::string join_msg = ":" + clients[fd].getPrefix() + " JOIN :" + ch_name;
+        sendToChannel(ch_name, join_msg);
+        
+        if (!channels[ch_name].getTopic().empty()) {
+            sendToClient(fd, ":server 332 " + clients[fd].getNickname() + " " + ch_name + " :" + channels[ch_name].getTopic());
+        }
+        
+        std::string names = ":server 353 " + clients[fd].getNickname() + " = " + ch_name + " :";
+        const std::set<int>& members = channels[ch_name].getMembers();
+        for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it) {
+            if (channels[ch_name].isOperator(*it))
+                names += "@";
+            names += clients[*it].getNickname() + " ";
+        }
+        sendToClient(fd, names);
+        sendToClient(fd, ":server 366 " + clients[fd].getNickname() + " " + ch_name + " :End of /NAMES list");
+    }
+}
+
+void Server::handleKICK(int fd, const std::vector<std::string>& params) {
+    if (!clients[fd].isRegistered()) {
+        sendToClient(fd, ":server 451 * :You have not registered");
+        return;
+    }
+    if (params.size() < 2) {
+        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " KICK :Not enough parameters");
+        return;
+    }
+    
+    std::string ch_name = params[0];
+    std::string target_nick = params[1];
+    std::string reason = (params.size() > 2) ? params[2] : clients[fd].getNickname();
+    
+    if (channels.find(ch_name) == channels.end()) {
+        sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
+        return;
+    }
+    
+    Channel& ch = channels[ch_name];
+    if (!ch.isMember(fd)) {
+        sendToClient(fd, ":server 442 " + clients[fd].getNickname() + " " + ch_name + " :You're not on that channel");
+        return;
+    }
+    if (!ch.isOperator(fd)) {
+        sendToClient(fd, ":server 482 " + clients[fd].getNickname() + " " + ch_name + " :You're not channel operator");
+        return;
+    }
+    
+    int target_fd = getFdByNick(target_nick);
+    if (target_fd == -1 || !ch.isMember(target_fd)) {
+        sendToClient(fd, ":server 441 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name + " :They aren't on that channel");
+        return;
+    }
+    
+    std::string kick_msg = ":" + clients[fd].getPrefix() + " KICK " + ch_name + " " + target_nick + " :" + reason;
+    sendToChannel(ch_name, kick_msg);
+    ch.removeMember(target_fd);
+    
+    if (ch.getMemberCount() == 0)
+        channels.erase(ch_name);
+}
+
+void Server::handleINVITE(int fd, const std::vector<std::string>& params) {
+    if (!clients[fd].isRegistered()) {
+        sendToClient(fd, ":server 451 * :You have not registered");
+        return;
+    }
+    if (params.size() < 2) {
+        sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " INVITE :Not enough parameters");
+        return;
+    }
+    
+    std::string target_nick = params[0];
+    std::string ch_name = params[1];
+    
+    if (channels.find(ch_name) == channels.end()) {
+        sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
+        return;
+    }
+    
+    Channel& ch = channels[ch_name];
+    if (!ch.isMember(fd)) {
+        sendToClient(fd, ":server 442 " + clients[fd].getNickname() + " " + ch_name + " :You're not on that channel");
+        return;
+    }
+    if (ch.isInviteOnly() && !ch.isOperator(fd)) {
+        sendToClient(fd, ":server 482 " + clients[fd].getNickname() + " " + ch_name + " :You're not channel operator");
+        return;
+    }
+    
+    int target_fd = getFdByNick(target_nick);
+    if (target_fd == -1) {
+        sendToClient(fd, ":server 401 " + clients[fd].getNickname() + " " + target_nick + " :No such nick/channel");
+        return;
+    }
+    if (ch.isMember(target_fd)) {
+        sendToClient(fd, ":server 443 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name + " :is already on channel");
+        return;
+    }
+    
+    ch.addInvite(target_fd);
+    sendToClient(fd, ":server 341 " + clients[fd].getNickname() + " " + target_nick + " " + ch_name);
+    sendToClient(target_fd, ":" + clients[fd].getPrefix() + " INVITE " + target_nick + " :" + ch_name);
+}
+
+
+
 void Server::handleQUIT(int fd, const std::vector<std::string>& params) {
     std::string reason = params.empty() ? "Client quit" : params[0];
     std::string quit_msg = ":" + clients[fd].getPrefix() + " QUIT :" + reason;
@@ -555,25 +582,6 @@ void Server::handleQUIT(int fd, const std::vector<std::string>& params) {
         }
     }
 }
-
-void Server::removeClientFromAllChannels(int fd) {
-    for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end();) {
-        if (it->second.isMember(fd)) {
-            it->second.removeMember(fd);
-            if (it->second.getMemberCount() == 0) {
-                std::map<std::string, Channel>::iterator to_erase = it;
-                ++it;
-                channels.erase(to_erase);
-                continue;
-            }
-        }
-        ++it;
-    }
-}
-
-
-
-
 void Server::processCommand(int fd, const std::string& line) {
     std::istringstream iss(line);
     std::string command;
