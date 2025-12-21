@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/22 00:00:09 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/22 00:24:15 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,70 @@
 
 
 extern volatile bool g_stop;
+
+// aut
+void Server::handlePASS(int fd, const std::vector<std::string>& params) {
+    if (params.empty()) {
+        sendToClient(fd, ":server 461 * PASS :Not enough parameters");
+        return;
+    }
+    if (clients[fd].isRegistered()) {
+        sendToClient(fd, ":server 462 * :You may not reregister");
+        return;
+    }
+    if (params[0] == password) {
+        clients[fd].setPassOk(true);
+    } else {
+        sendToClient(fd, ":server 464 * :Password incorrect");
+    }
+}
+
+void Server::handleNICK(int fd, const std::vector<std::string>& params) {
+    if (params.empty()) {
+        sendToClient(fd, ":server 431 * :No nickname given");
+        return;
+    }
+    std::string new_nick = params[0];
+    if (getClientByNick(new_nick) != NULL) {
+        sendToClient(fd, ":server 433 * " + new_nick + " :Nickname is already in use");
+        return;
+    }
+    std::string old_nick = clients[fd].getNickname();
+    clients[fd].setNickname(new_nick);
+    
+    if (!old_nick.empty()) {
+        sendToClient(fd, ":" + old_nick + " NICK :" + new_nick);
+    }
+    
+    if (!clients[fd].isRegistered() && clients[fd].isPassOk() && 
+        !clients[fd].getNickname().empty() && !clients[fd].getUsername().empty()) {
+        clients[fd].setRegistered(true);
+        sendWelcome(fd);
+    }
+}
+
+void Server::handleUSER(int fd, const std::vector<std::string>& params) {
+    if (params.size() < 4) {
+        sendToClient(fd, ":server 461 * USER :Not enough parameters");
+        return;
+    }
+    if (clients[fd].isRegistered()) {
+        sendToClient(fd, ":server 462 * :You may not reregister");
+        return;
+    }
+    clients[fd].setUsername(params[0]);
+    clients[fd].setRealname(params[3]);
+    
+    if (!clients[fd].isRegistered() && clients[fd].isPassOk() && 
+        !clients[fd].getNickname().empty() && !clients[fd].getUsername().empty()) {
+        clients[fd].setRegistered(true);
+        sendWelcome(fd);
+    }
+}
+// end 
+
+
+
 
 Server::Server(std::string Name, std::string Password, std::string Port) 
     : name(Name), password(Password), port(Port), socket_fd(-1), res(NULL) {}
@@ -93,65 +157,6 @@ std::vector<std::string> Server::split(const std::string& str, char delim) {
     return tokens;
 }
 
-void Server::handlePASS(int fd, const std::vector<std::string>& params) {
-    if (params.empty()) {
-        sendToClient(fd, ":server 461 * PASS :Not enough parameters");
-        return;
-    }
-    if (clients[fd].isRegistered()) {
-        sendToClient(fd, ":server 462 * :You may not reregister");
-        return;
-    }
-    if (params[0] == password) {
-        clients[fd].setPassOk(true);
-    } else {
-        sendToClient(fd, ":server 464 * :Password incorrect");
-    }
-}
-
-void Server::handleNICK(int fd, const std::vector<std::string>& params) {
-    if (params.empty()) {
-        sendToClient(fd, ":server 431 * :No nickname given");
-        return;
-    }
-    std::string new_nick = params[0];
-    if (getClientByNick(new_nick) != NULL) {
-        sendToClient(fd, ":server 433 * " + new_nick + " :Nickname is already in use");
-        return;
-    }
-    std::string old_nick = clients[fd].getNickname();
-    clients[fd].setNickname(new_nick);
-    
-    if (!old_nick.empty()) {
-        sendToClient(fd, ":" + old_nick + " NICK :" + new_nick);
-    }
-    
-    if (!clients[fd].isRegistered() && clients[fd].isPassOk() && 
-        !clients[fd].getNickname().empty() && !clients[fd].getUsername().empty()) {
-        clients[fd].setRegistered(true);
-        sendWelcome(fd);
-    }
-}
-
-void Server::handleUSER(int fd, const std::vector<std::string>& params) {
-    if (params.size() < 4) {
-        sendToClient(fd, ":server 461 * USER :Not enough parameters");
-        return;
-    }
-    if (clients[fd].isRegistered()) {
-        sendToClient(fd, ":server 462 * :You may not reregister");
-        return;
-    }
-    clients[fd].setUsername(params[0]);
-    clients[fd].setRealname(params[3]);
-    
-    if (!clients[fd].isRegistered() && clients[fd].isPassOk() && 
-        !clients[fd].getNickname().empty() && !clients[fd].getUsername().empty()) {
-        clients[fd].setRegistered(true);
-        sendWelcome(fd);
-    }
-}
-
 void Server::sendWelcome(int fd) {
     std::string nick = clients[fd].getNickname();
     sendToClient(fd, ":server 001 " + nick + " :Welcome to the Internet Relay Network " + nick);
@@ -159,16 +164,6 @@ void Server::sendWelcome(int fd) {
     sendToClient(fd, ":server 003 " + nick + " :This server was created today");
     sendToClient(fd, ":server 004 " + nick + " server 1.0 io itkol");
 }
-
-
-
-
-
-
-
-
-
-
 
 void Server::removeClientFromAllChannels(int fd) {
     for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end();) {
@@ -186,21 +181,17 @@ void Server::removeClientFromAllChannels(int fd) {
 }
 
 
-/////////////////////////////////////////////////////////////////
-/// Join Kick Invit Quit
-/////////////////////////////////////////////////////////////////
-
-
-void Server::processCommand(int fd, const std::string& line) {
+void Server::processCommand(int fd, const std::string& line)
+{
     std::istringstream iss(line);
     std::string command;
     iss >> command;
-    
     std::vector<std::string> params;
     std::string param;
-    
-    while (iss >> param) {
-        if (param[0] == ':') {
+    while (iss >> param)
+    {
+        if (param[0] == ':')
+        {
             std::string rest;
             std::getline(iss, rest);
             params.push_back(param.substr(1) + rest);
@@ -208,49 +199,61 @@ void Server::processCommand(int fd, const std::string& line) {
         }
         params.push_back(param);
     }
-    
-    if (command == "PASS") handlePASS(fd, params);
-    else if (command == "NICK") handleNICK(fd, params);
-    else if (command == "USER") handleUSER(fd, params);
-    else if (command == "JOIN") handleJOIN(fd, params);
-    else if (command == "PRIVMSG") handlePRIVMSG(fd, params);
-    else if (command == "KICK") handleKICK(fd, params);
-    else if (command == "INVITE") handleINVITE(fd, params);
-    else if (command == "TOPIC") handleTOPIC(fd, params);
-    else if (command == "MODE") handleMODE(fd, params);
-    else if (command == "PART") handlePART(fd, params);
-    else if (command == "QUIT") handleQUIT(fd, params);
+    if (command == "PASS")
+        handlePASS(fd, params);
+    else if(command == "NICK") 
+        handleNICK(fd, params);
+    else if (command == "USER") 
+        handleUSER(fd, params);
+    else if (command == "JOIN") 
+        handleJOIN(fd, params);
+    else if (command == "PRIVMSG")
+        handlePRIVMSG(fd, params);
+    else if (command == "KICK")
+        handleKICK(fd, params);
+    else if (command == "INVITE")
+        handleINVITE(fd, params);
+    else if (command == "TOPIC")
+        handleTOPIC(fd, params);
+    else if (command == "MODE")
+        handleMODE(fd, params);
+    else if (command == "PART")
+        handlePART(fd, params);
+    else if (command == "QUIT")
+        handleQUIT(fd, params);
 }
 
-void Server::handleClientData(int fd) {
+void Server::handleClientData(int fd)
+{
     char buf[512];
     ssize_t n = recv(fd, buf, sizeof(buf) - 1, 0);
-    
-    if (n <= 0) {
+    if (n <= 0)
+    {
         std::cout << "Client " << fd << " disconnected\n";
         removeClientFromAllChannels(fd);
         close(fd);
         clients.erase(fd);
-        for (size_t i = 0; i < poll_fds.size(); ++i) {
-            if (poll_fds[i].fd == fd) {
+        for (size_t i = 0; i < poll_fds.size(); ++i)
+        {
+            if (poll_fds[i].fd == fd)
+            {
                 poll_fds.erase(poll_fds.begin() + i);
                 break;
             }
         }
         return;
     }
-    
     buf[n] = '\0';
     clients[fd].appendToRecvBuffer(std::string(buf));
-    
     std::string buffer = clients[fd].getRecvBuffer();
     size_t pos;
     while ((pos = buffer.find("\r\n")) != std::string::npos || 
-           (pos = buffer.find("\n")) != std::string::npos) {
+           (pos = buffer.find("\n")) != std::string::npos)
+           {
         std::string line = buffer.substr(0, pos);
         buffer = buffer.substr(pos + (buffer[pos] == '\r' ? 2 : 1));
-        
-        if (!line.empty()) {
+        if (!line.empty())
+        {
             std::cout << "Command from " << fd << ": " << line << std::endl;
             processCommand(fd, line);
         }
@@ -274,11 +277,14 @@ void Server::run()
             perror("poll");
             break;
         }
-        if (poll_fds[0].revents & POLLIN) {
+        if (poll_fds[0].revents & POLLIN)
+        {
             acceptnewclient();
         }
-        for (size_t i = 1; i < poll_fds.size(); ++i) {
-            if (poll_fds[i].revents & POLLIN) {
+        for (size_t i = 1; i < poll_fds.size(); ++i)
+        {
+            if (poll_fds[i].revents & POLLIN)
+            {
                 handleClientData(poll_fds[i].fd);
             }
         }
@@ -294,7 +300,8 @@ Server::~Server()
     clients.clear();
     if (socket_fd != -1)
         close(socket_fd);
-    if (res != NULL) {
+    if (res != NULL)
+    {
         freeaddrinfo(res);
         res = NULL;
     }
