@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/22 00:24:15 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/22 15:41:59 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,46 +75,6 @@ void Server::handleUSER(int fd, const std::vector<std::string>& params) {
     }
 }
 // end 
-
-
-
-
-Server::Server(std::string Name, std::string Password, std::string Port) 
-    : name(Name), password(Password), port(Port), socket_fd(-1), res(NULL) {}
-
-void Server::Get_socket() {
-    memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = AI_PASSIVE;
-    
-    if (getaddrinfo(NULL, port.c_str(), &hints, &res) != 0)
-        throw std::runtime_error("getaddrinfo failed");
-    socket_fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
-    if (socket_fd < 0)
-        throw std::runtime_error("socket failed");
-    int yes = 1;
-    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1)
-        throw std::runtime_error("setsockopt SO_REUSEADDR failed");
-    if (bind(socket_fd, res->ai_addr, res->ai_addrlen) != 0)
-        throw std::runtime_error("bind failed");
-    if(listen(socket_fd, SOMAXCONN) != 0)
-        throw std::runtime_error("listen failed");
-}
-
-void Server::acceptnewclient() {
-    socklen_t address_size = sizeof(addr_size);
-    int client_fd = accept(socket_fd, (struct sockaddr *)&addr_size, &address_size);
-    if (client_fd < 0) {
-        std::cerr << "invalid client fd" << std::endl;
-        return;
-    }
-    fcntl(client_fd, F_SETFL, O_NONBLOCK);
-    clients[client_fd] = Client(client_fd);
-    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };
-    poll_fds.push_back(new_pollfd);
-    std::cout << "New client connected: fd " << client_fd << std::endl;
-}
 
 void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
@@ -260,6 +220,51 @@ void Server::handleClientData(int fd)
     }
     clients[fd].clearRecvBuffer();
     clients[fd].appendToRecvBuffer(buffer);
+}
+
+
+
+//maaaahdi
+Server::Server(std::string Name, std::string Password, std::string Port) 
+    : name(Name), password(Password), port(Port), socket_fd(-1), res(NULL) {}
+
+void Server::Get_socket() {
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_flags = AI_PASSIVE;
+    
+    if (getaddrinfo(NULL, port.c_str(), &hints, &res) != 0)
+        throw std::runtime_error("getaddrinfo failed");
+    socket_fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    if (socket_fd < 0)
+        throw std::runtime_error("socket failed");
+    int yes = 1;
+    if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1)
+        throw std::runtime_error("setsockopt SO_REUSEADDR failed");
+    if (bind(socket_fd, res->ai_addr, res->ai_addrlen) != 0)
+        throw std::runtime_error("bind failed");
+    if(listen(socket_fd, SOMAXCONN) != 0)
+        throw std::runtime_error("listen failed");
+}
+
+
+void Server::acceptnewclient()
+{
+    socklen_t address_size = sizeof(addr_size);
+    int client_fd = accept(socket_fd, (struct sockaddr *)&addr_size, &address_size);
+    if (client_fd < 0)
+    {
+        std::cerr << "invalid client fd" << std::endl;
+        return;
+    }
+    fcntl(client_fd, F_SETFL, O_NONBLOCK);
+
+    clients[client_fd] = Client(client_fd);  // this is the "push_back"
+    
+    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };
+    poll_fds.push_back(new_pollfd);
+    std::cout << "New client connected: fd " << client_fd << std::endl;
 }
 
 void Server::run()
