@@ -6,21 +6,15 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:13 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/21 23:28:08 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/23 14:52:52 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Channel.hpp"
 
-Channel::Channel() 
-    : name(""), topic(""), password(""), 
-      invite_only(false), topic_restricted(true), 
-      has_password(false), user_limit(0) {}
+Channel::Channel() : name(""), topic(""), password(""),  invite_only(false), topic_restricted(true),  has_password(false), user_limit(0) {}
 
-Channel::Channel(const std::string& name) 
-    : name(name), topic(""), password(""), 
-      invite_only(false), topic_restricted(true), 
-      has_password(false), user_limit(0) {}
+Channel::Channel(const std::string& name) : name(name), topic(""), password(""), invite_only(false), topic_restricted(true), has_password(false), user_limit(0) {}
 
 void Channel::addMember(int client_fd)
 {

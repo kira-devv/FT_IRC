@@ -6,7 +6,7 @@
 /*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:22 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/20 23:32:24 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2025/12/23 15:15:08 by ahalaoui         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,8 @@
 #include <csignal>
 #include <exception>
 
-class Client {
+class Client 
+{
 private:
     int         fd;   
     std::string recv_buffer;
