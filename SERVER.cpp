@@ -6,7 +6,7 @@
 /*   By: mahdi <mahdi@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2026/05/21 13:11:03 by mahdi            ###   ########.fr       */
+/*   Updated: 2026/05/21 17:18:44 by mahdi            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -263,7 +263,7 @@ void Server::acceptnewclient()
 
     clients[client_fd] = Client(client_fd);  // this is the "push_back"
     
-    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };
+    struct pollfd new_pollfd = { client_fd, POLLIN | POLLOUT, 0 };  
     poll_fds.push_back(new_pollfd);
     std::cout << "New client connected: fd " << client_fd << std::endl;
 }
@@ -277,8 +277,7 @@ void Server::run()
     poll_fds.push_back(tmp);
     while (!g_stop)
     {
-        int poll_count = poll(poll_fds.data(), poll_fds.size(), 100);
-        if (poll_count == -1) {
+        if (poll(poll_fds.data(), poll_fds.size(), 100) == -1) {
             if (g_stop) break;
             perror("poll");
             break;
@@ -292,6 +291,10 @@ void Server::run()
             if (poll_fds[i].revents & POLLIN)
             {
                 handleClientData(poll_fds[i].fd);
+            }
+            if (poll_fds[i].revents & POLLOUT)
+            {
+                // We could implement a send buffer here if needed
             }
         }
     }
