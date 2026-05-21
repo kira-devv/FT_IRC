@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   SERVER.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ahalaoui <ahalaoui@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mahdi <mahdi@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2025/12/22 15:41:59 by ahalaoui         ###   ########.fr       */
+/*   Updated: 2026/05/21 13:11:03 by mahdi            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -229,22 +229,23 @@ Server::Server(std::string Name, std::string Password, std::string Port)
     : name(Name), password(Password), port(Port), socket_fd(-1), res(NULL) {}
 
 void Server::Get_socket() {
-    memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = AI_PASSIVE;
-    
-    if (getaddrinfo(NULL, port.c_str(), &hints, &res) != 0)
-        throw std::runtime_error("getaddrinfo failed");
-    socket_fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    socket_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (socket_fd < 0)
         throw std::runtime_error("socket failed");
+
     int yes = 1;
     if (setsockopt(socket_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes)) == -1)
         throw std::runtime_error("setsockopt SO_REUSEADDR failed");
-    if (bind(socket_fd, res->ai_addr, res->ai_addrlen) != 0)
+
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_port = htons(atoi(port.c_str()));
+
+    if (bind(socket_fd, (struct sockaddr*)&addr, sizeof(addr)) != 0)
         throw std::runtime_error("bind failed");
-    if(listen(socket_fd, SOMAXCONN) != 0)
+    if (listen(socket_fd, SOMAXCONN) != 0)
         throw std::runtime_error("listen failed");
 }
 
