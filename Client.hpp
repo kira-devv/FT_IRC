@@ -48,6 +48,7 @@ public:
     std::string getUsername() const { return username; }
     std::string getRealname() const { return realname; }
     std::string getRecvBuffer() const { return recv_buffer; }
+    std::string getSendBuffer() const { return send_buffer; } //new
     bool isRegistered() const { return registered; }
     bool isPassOk() const { return pass_ok; }
     std::string getPrefix() const {

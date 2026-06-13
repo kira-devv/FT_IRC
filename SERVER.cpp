@@ -80,7 +80,17 @@ void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
         full_msg += "\r\n";
-    send(fd, full_msg.c_str(), full_msg.length(), 0);
+    
+    ssize_t sent = send(fd, full_msg.c_str(), full_msg.length(), 0);
+    if (sent < 0) {
+        perror("send");
+        return;
+    }
+    // If not all bytes were sent, buffer the remaining ones
+    if (sent < (ssize_t)full_msg.length()) {
+        clients[fd].appendToSendBuffer(full_msg.substr(sent));
+        registerPollout(fd);
+    }
 }
 
 void Server::sendToChannel(const std::string& channel_name, const std::string& msg, int exclude_fd) {
@@ -140,6 +150,48 @@ void Server::removeClientFromAllChannels(int fd) {
     }
 }
 
+//handling the pollout
+void Server::registerPollout(int fd) {
+    for (size_t i = 0; i < poll_fds.size(); ++i) {
+        if (poll_fds[i].fd == fd) {
+            poll_fds[i].events |= POLLOUT;  // Add POLLOUT event
+            return;
+        }
+    }
+}
+
+void Server::handleSendReady(int fd) {
+    if (clients.find(fd) == clients.end()) // client disconnecting before the reaching the handleclientready(fd)
+        return;
+    
+    std::string buffer = clients[fd].getSendBuffer();
+    if (buffer.empty())
+        return;
+    
+    ssize_t sent = send(fd, buffer.c_str(), buffer.length(), 0);
+    if (sent < 0) {
+        perror("send");
+        return;
+    }
+    
+    if (sent == (ssize_t)buffer.length()) {
+        // All data sent successfully
+        clients[fd].clearSendBuffer();
+        // Remove POLLOUT from this socket
+        for (size_t i = 0; i < poll_fds.size(); ++i) {
+            if (poll_fds[i].fd == fd) {
+                poll_fds[i].events &= ~POLLOUT; //so basically &= sais keep everything as it and this one ~ changes only the pollout
+                return;
+            }
+        }
+    } else {
+        // Partial send, keep remaining in buffer
+        clients[fd].clearSendBuffer();
+        clients[fd].appendToSendBuffer(buffer.substr(sent));
+    }
+}
+
+
 
 void Server::processCommand(int fd, const std::string& line)
 {
@@ -163,7 +215,7 @@ void Server::processCommand(int fd, const std::string& line)
         handlePASS(fd, params);
     else if(command == "NICK") 
         handleNICK(fd, params);
-    else if (command == "USER") 
+    else if (command == "USER")
         handleUSER(fd, params);
     else if (command == "JOIN") 
         handleJOIN(fd, params);
@@ -252,8 +304,9 @@ void Server::Get_socket() {
 
 void Server::acceptnewclient()
 {
-    socklen_t address_size = sizeof(addr_size);
-    int client_fd = accept(socket_fd, (struct sockaddr *)&addr_size, &address_size);
+    struct sockaddr_in client_addr;
+    socklen_t address_size = sizeof(client_addr);
+    int client_fd = accept(socket_fd, (struct sockaddr *)&client_addr, &address_size);
     if (client_fd < 0)
     {
         std::cerr << "invalid client fd" << std::endl;
@@ -263,7 +316,7 @@ void Server::acceptnewclient()
 
     clients[client_fd] = Client(client_fd);  // this is the "push_back"
     
-    struct pollfd new_pollfd = { client_fd, POLLIN | POLLOUT, 0 };  
+    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };  
     poll_fds.push_back(new_pollfd);
     std::cout << "New client connected: fd " << client_fd << std::endl;
 }
@@ -286,6 +339,7 @@ void Server::run()
         {
             acceptnewclient();
         }
+        
         for (size_t i = 1; i < poll_fds.size(); ++i)
         {
             if (poll_fds[i].revents & POLLIN)
@@ -294,7 +348,7 @@ void Server::run()
             }
             if (poll_fds[i].revents & POLLOUT)
             {
-                // We could implement a send buffer here if needed
+                handleSendReady(poll_fds[i].fd);
             }
         }
     }

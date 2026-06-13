@@ -56,6 +56,9 @@ private:
     void removeClientFromAllChannels(int fd);
     void processCommand(int fd, const std::string& line);
     void handleClientData(int fd);
+    // for handling unsent buffer for a slow client or a send failure
+    void handleSendReady(int fd);
+    void registerPollout(int fd);
     
     // Command handlers
     void handlePASS(int fd, const std::vector<std::string>& params);
