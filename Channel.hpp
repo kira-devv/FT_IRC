@@ -29,7 +29,7 @@ class Channel
     // Channel modes
         bool invite_only;                // +i
         bool topic_restricted;           // +t (only operators can change topic)
-        bool has_password;               // +k
+      //  bool has_password;               // +k
         int user_limit;                  // +l (0 = no limit)
 
     public:

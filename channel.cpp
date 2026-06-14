@@ -12,9 +12,9 @@
 
 #include "Channel.hpp"
 
-Channel::Channel() : name(""), topic(""), password(""),  invite_only(false), topic_restricted(true),  has_password(false), user_limit(0) {}
+Channel::Channel() : name(""), topic(""), password(""),  invite_only(false), topic_restricted(true), user_limit(0) {}
 
-Channel::Channel(const std::string& name) : name(name), topic(""), password(""), invite_only(false), topic_restricted(true), has_password(false), user_limit(0) {}
+Channel::Channel(const std::string& name) : name(name), topic(""), password(""), invite_only(false), topic_restricted(true), user_limit(0) {}
 
 void Channel::addMember(int client_fd)
 {
@@ -86,7 +86,7 @@ void Channel::setTopic(const std::string& new_topic)
 void Channel::setPassword(const std::string& pass)
 {
     password = pass;
-    has_password = !pass.empty();
+    //has_password = !pass.empty();
 }
 
 std::string Channel::getPassword() const
@@ -96,7 +96,7 @@ std::string Channel::getPassword() const
 
 bool Channel::hasPassword() const
 {
-    return has_password;
+    return !password.empty();
 }
 
 void Channel::setInviteOnly(bool value)

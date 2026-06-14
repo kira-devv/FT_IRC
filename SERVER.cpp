@@ -191,7 +191,11 @@ void Server::handleSendReady(int fd) {
     }
 }
 
-
+// void Server::handlePING(int fd, const std::vector<std::string>& params)
+// {
+//     std::string token = params.empty() ? "" : params[0];
+//     sendToClient(fd, "PONG :" + token);
+// }
 
 void Server::processCommand(int fd, const std::string& line)
 {

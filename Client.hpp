@@ -11,20 +11,7 @@
 /* ************************************************************************** */
 
 #pragma once
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <netdb.h>
-#include <arpa/inet.h>
-#include <fcntl.h>
-#include <poll.h>
-#include <unistd.h>
-#include <cstring>
-#include <string>
-#include <vector>
-#include <map>
 #include <iostream>
-#include <csignal>
-#include <exception>
 
 class Client 
 {
