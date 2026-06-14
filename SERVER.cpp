@@ -234,7 +234,7 @@ void Server::processCommand(int fd, const std::string& line)
     else if (command == "QUIT")
         handleQUIT(fd, params);
 }
-
+//get back in here
 void Server::handleClientData(int fd)
 {
     char buf[512];
@@ -278,7 +278,7 @@ void Server::handleClientData(int fd)
 
 //maaaahdi
 Server::Server(std::string Name, std::string Password, std::string Port) 
-    : name(Name), password(Password), port(Port), socket_fd(-1), res(NULL) {}
+    : name(Name), password(Password), port(Port), socket_fd(-1){}
 
 void Server::Get_socket() {
     socket_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -314,9 +314,9 @@ void Server::acceptnewclient()
     }
     fcntl(client_fd, F_SETFL, O_NONBLOCK);
 
-    clients[client_fd] = Client(client_fd);  // this is the "push_back"
+    clients[client_fd] = Client(client_fd);
     
-    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };  
+    struct pollfd new_pollfd = { client_fd, POLLIN, 0 };
     poll_fds.push_back(new_pollfd);
     std::cout << "New client connected: fd " << client_fd << std::endl;
 }
@@ -339,7 +339,6 @@ void Server::run()
         {
             acceptnewclient();
         }
-        
         for (size_t i = 1; i < poll_fds.size(); ++i)
         {
             if (poll_fds[i].revents & POLLIN)
@@ -363,10 +362,5 @@ Server::~Server()
     clients.clear();
     if (socket_fd != -1)
         close(socket_fd);
-    if (res != NULL)
-    {
-        freeaddrinfo(res);
-        res = NULL;
-    }
     poll_fds.clear();
 }

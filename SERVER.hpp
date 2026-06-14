@@ -44,7 +44,6 @@ private:
     std::vector<struct pollfd> poll_fds;
     std::map<int, Client> clients;
     std::map<std::string, Channel> channels;
-    struct addrinfo hints, *res;
     socklen_t addr_size;
     
     // Helper methods
