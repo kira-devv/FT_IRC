@@ -14,7 +14,9 @@
 #include <csignal> 
 
 volatile bool g_stop = false;
+//"g_stop never changes inside the loop, so I'll just read it once and check forever."
 
+//With volatile, the compiler re‑reads g_stop from memory every time the condition is checked.
 void handle_sigint(int)
 {
     g_stop = true;  // ONLY set a flag, nothing else
@@ -25,7 +27,7 @@ int main(int ac, char *av[])
 {
 	if (ac != 3)
 		return 1;
-	 std::signal(SIGINT, handle_sigint);
+	std::signal(SIGINT, handle_sigint);
 	try {
 
 		Server server("ft_irc", av[2], av[1]);
