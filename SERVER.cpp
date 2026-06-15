@@ -243,7 +243,7 @@ void Server::processCommand(int fd, const std::string& line)
     else if (command == "QUIT")
         handleQUIT(fd, params);
     else
-        sendError(fd);
+        sendError(fd); //added
         
 }
 //get back in here
