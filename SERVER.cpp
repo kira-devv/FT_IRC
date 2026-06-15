@@ -135,6 +135,11 @@ void Server::sendWelcome(int fd) {
     sendToClient(fd, ":server 004 " + nick + " server 1.0 io itkol");
 }
 
+void Server::sendError(int fd)
+{
+    sendToClient(fd, "server 451 * :Invalid Commend");
+}
+
 void Server::removeClientFromAllChannels(int fd) {
     for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end();) {
         if (it->second.isMember(fd)) {
@@ -233,6 +238,9 @@ void Server::processCommand(int fd, const std::string& line)
         handlePART(fd, params);
     else if (command == "QUIT")
         handleQUIT(fd, params);
+    else
+        sendError(fd);
+        
 }
 //get back in here
 void Server::handleClientData(int fd)

@@ -72,7 +72,8 @@ private:
     void handlePART(int fd, const std::vector<std::string>& params);
     void handleQUIT(int fd, const std::vector<std::string>& params);
     void sendWelcome(int fd);
-
+    //error handling
+    void sendError(int fd);
 public:
     Server(std::string Name, std::string Password, std::string Port);
     ~Server();
