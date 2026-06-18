@@ -13,7 +13,8 @@ SERVER_SRCS = main.cpp \
               mode.cpp \
               privmsg.cpp \
               topic.cpp \
-              auto.cpp
+              auto.cpp \
+              check.cpp
 
 SERVER_OBJS = $(SERVER_SRCS:.cpp=.o)
 BOT_SRCS = bot.cpp
