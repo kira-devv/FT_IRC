@@ -14,23 +14,43 @@ void Channel::removeMember(int client_fd)
 }
 
 bool Channel::isMember(int client_fd) const{return members.find(client_fd) != members.end();}
+
 const std::set<int>& Channel::getMembers() const{return members;}
+
 void Channel::addOperator(int client_fd){ operators.insert(client_fd);}
+
 void Channel::removeOperator(int client_fd){ operators.erase(client_fd);}
+
 bool Channel::isOperator(int client_fd) const { return operators.find(client_fd) != operators.end(); }
+
 void Channel::addInvite(int client_fd) { invited_users.insert(client_fd); }
+
 void Channel::removeInvite(int client_fd) { invited_users.erase(client_fd);}
+
 bool Channel::isInvited(int client_fd) const { return invited_users.find(client_fd) != invited_users.end(); }
+
 std::string Channel::getName() const { return name;}
+
 std::string Channel::getTopic() const{ return topic;}
+
 void Channel::setTopic(const std::string& new_topic) { topic = new_topic;}
+
 void Channel::setPassword(const std::string& pass) {password = pass;}
+
 std::string Channel::getPassword() const { return password;}
+
 bool Channel::hasPassword() const{ return !password.empty();}
+
 void Channel::setInviteOnly(bool value) { invite_only = value;}
+
 bool Channel::isInviteOnly() const{ return invite_only;}
+
 void Channel::setTopicRestricted(bool value){ topic_restricted = value;}
+
 bool Channel::isTopicRestricted() const{ return topic_restricted;}
+
 void Channel::setUserLimit(int limit){ user_limit = limit;}
+
 int Channel::getUserLimit() const{ return user_limit;}
+
 size_t Channel::getMemberCount() const{ return members.size();}
