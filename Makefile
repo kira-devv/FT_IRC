@@ -29,3 +29,5 @@ clean:
 fclean: clean
 	rm -f $(NAME) $(BOT)
 re: fclean all
+
+#add the bot in the rm -rf 

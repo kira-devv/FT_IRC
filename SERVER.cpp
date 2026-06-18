@@ -125,6 +125,11 @@ void Server::sendWelcome(int fd) {
     sendToClient(fd, ":server 004 " + nick + " server 1.0 io itkol");
 }
 
+void Server::sendError(int fd)
+{
+    sendToClient(fd, "server 451 * :Invalid Commend");
+}
+
 void Server::removeClientFromAllChannels(int fd) {
     for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end();) {
         if (it->second.isMember(fd)) {
@@ -144,7 +149,7 @@ void Server::removeClientFromAllChannels(int fd) {
 void Server::registerPollout(int fd) {
     for (size_t i = 0; i < poll_fds.size(); ++i) {
         if (poll_fds[i].fd == fd) {
-            poll_fds[i].events |= POLLOUT;  // Add POLLOUT event
+            poll_fds[i].events |= POLLOUT;  // Add POLLOUT event equiviland to poll_fds[i].events = poll_fds[i].events | POLLOUT;
             return;
         }
     }
@@ -219,6 +224,9 @@ void Server::processCommand(int fd, const std::string& line)
         handleMODE(fd, params);
     else if (command == "QUIT")
         handleQUIT(fd, params);
+    else
+        sendError(fd); //added
+        
 }
 //get back in here
 void Server::handleClientData(int fd)
@@ -245,9 +253,9 @@ void Server::handleClientData(int fd)
     clients[fd].appendToRecvBuffer(std::string(buf));
     std::string buffer = clients[fd].getRecvBuffer();
     size_t pos;
-    while ((pos = buffer.find("\r\n")) != std::string::npos || 
+    while ((pos = buffer.find("\r\n")) != std::string::npos ||
            (pos = buffer.find("\n")) != std::string::npos)
-           {
+    {
         std::string line = buffer.substr(0, pos);
         // buffer = buffer.substr(pos + (buffer[pos] == '\r' ? 2 : 1));
         int skipLength;
@@ -326,9 +334,9 @@ void Server::run()
     poll_fds.push_back(tmp);
     while (!g_stop)
     {
-        if (poll(poll_fds.data(), poll_fds.size(), 100) == -1) {
+        if (poll(poll_fds.data(), poll_fds.size(), -1) == -1) {
             if (g_stop) break;
-            perror("poll");
+                perror("poll");
             break;
         }
         if (poll_fds[0].revents & POLLIN)

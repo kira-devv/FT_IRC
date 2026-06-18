@@ -133,36 +133,34 @@ class Bot
     }
 public:
     Bot(const std::string& ip, const std::string& p, const std::string& pass)
-        : server_ip(ip), port(p), password(pass), nickname("IRCBot"), username("bot")
+        : sockfd(-1), server_ip(ip), port(p), password(pass), nickname("IRCBot"), username("bot")
         {
         srand(time(NULL));
     }
     bool connect()
     {
-        struct addrinfo hints, *res;
-        memset(&hints, 0, sizeof(hints));
-        hints.ai_family = AF_UNSPEC;
-        hints.ai_socktype = SOCK_STREAM;
-        if (getaddrinfo(server_ip.c_str(), port.c_str(), &hints, &res) != 0)
-        {
-            std::cerr << "getaddrinfo failed" << std::endl;
-            return false;
-        }
-        sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+        sockfd = socket(AF_INET, SOCK_STREAM ,0);
         if (sockfd < 0)
         {
             std::cerr << "socket creation failed" << std::endl;
-            freeaddrinfo(res);
             return false;
         }
-        if (::connect(sockfd, res->ai_addr, res->ai_addrlen) < 0)
+        sockaddr_in serv_addr;
+        std::memset(&serv_addr, 0, sizeof(serv_addr));
+        serv_addr.sin_family = AF_INET;
+        serv_addr.sin_port = htons(std::atoi(port.c_str()));
+        if (inet_pton(AF_INET, server_ip.c_str(), &serv_addr.sin_addr) <= 0) // checks if the servers ip is correct
+        {
+            std::cerr << "invalid address/Address not supported" << std::endl;
+            close(sockfd);
+            return false;
+        }
+        if (::connect(sockfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0)
         {
             std::cerr << "connection failed" << std::endl;
             close(sockfd);
-            freeaddrinfo(res);
             return false;
         }
-        freeaddrinfo(res);
         std::cout << "Connected to server" << std::endl;
         return true;
     }
