@@ -6,7 +6,6 @@
 extern volatile bool g_stop;
 
 
-
 void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
@@ -99,17 +98,14 @@ void Server::registerPollout(int fd) {
 void Server::handleSendReady(int fd) {
     if (clients.find(fd) == clients.end()) // client disconnecting before the reaching the handleclientready(fd)
         return;
-    
     std::string buffer = clients[fd].getSendBuffer();
     if (buffer.empty())
         return;
-    
     ssize_t sent = send(fd, buffer.c_str(), buffer.length(), 0);
     if (sent < 0) {
         perror("send");
         return;
     }
-    
     if (sent == (ssize_t)buffer.length()) {
         // All data sent successfully
         clients[fd].clearSendBuffer();
@@ -127,48 +123,6 @@ void Server::handleSendReady(int fd) {
     }
 }
 
-void Server::processCommand(int fd, const std::string& line)
-{
-    std::istringstream iss(line);
-    std::string command;
-    iss >> command;
-    std::vector<std::string> params;
-    std::string param;
-    while (iss >> param)
-    {
-        if (param[0] == ':')
-        {
-            std::string rest;
-            std::getline(iss, rest);
-            params.push_back(param.substr(1) + rest);
-            break;
-        }
-        params.push_back(param);
-    }
-    if (command == "PASS")
-        handlePASS(fd, params);
-    else if(command == "NICK") 
-        handleNICK(fd, params);
-    else if (command == "USER")
-        handleUSER(fd, params);
-    else if (command == "JOIN") 
-        handleJOIN(fd, params);
-    else if (command == "PRIVMSG")
-        handlePRIVMSG(fd, params);
-    else if (command == "KICK")
-        handleKICK(fd, params);
-    else if (command == "INVITE")
-        handleINVITE(fd, params);
-    else if (command == "TOPIC")
-        handleTOPIC(fd, params);
-    else if (command == "MODE")
-        handleMODE(fd, params);
-    else if (command == "QUIT")
-        handleQUIT(fd, params);
-    else
-        sendError(fd); //added
-        
-}
 //get back in here
 void Server::handleClientData(int fd)
 {

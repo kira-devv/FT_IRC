@@ -59,3 +59,46 @@ void Server::handleUSER(int fd, const std::vector<std::string>& params) {
         sendWelcome(fd);
     }
 }
+
+void Server::processCommand(int fd, const std::string& line)
+{
+    std::istringstream iss(line);
+    std::string command;
+    iss >> command;
+    std::vector<std::string> params;
+    std::string param;
+    while (iss >> param)
+    {
+        if (param[0] == ':')
+        {
+            std::string rest;
+            std::getline(iss, rest);
+            params.push_back(param.substr(1) + rest);
+            break;
+        }
+        params.push_back(param);
+    }
+    if (command == "PASS")
+        handlePASS(fd, params);
+    else if(command == "NICK") 
+        handleNICK(fd, params);
+    else if (command == "USER")
+        handleUSER(fd, params);
+    else if (command == "JOIN") 
+        handleJOIN(fd, params);
+    else if (command == "PRIVMSG")
+        handlePRIVMSG(fd, params);
+    else if (command == "KICK")
+        handleKICK(fd, params);
+    else if (command == "INVITE")
+        handleINVITE(fd, params);
+    else if (command == "TOPIC")
+        handleTOPIC(fd, params);
+    else if (command == "MODE")
+        handleMODE(fd, params);
+    else if (command == "QUIT")
+        handleQUIT(fd, params);
+    else
+        sendError(fd); //added
+        
+}
