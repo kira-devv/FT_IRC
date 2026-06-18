@@ -1,14 +1,4 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   SERVER.cpp                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: mahdi <mahdi@student.42.fr>                +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/12/20 22:12:53 by ahalaoui          #+#    #+#             */
-/*   Updated: 2026/05/21 17:18:44 by mahdi            ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
+
 
 #include "SERVER.hpp"
 
@@ -191,12 +181,6 @@ void Server::handleSendReady(int fd) {
     }
 }
 
-// void Server::handlePING(int fd, const std::vector<std::string>& params)
-// {
-//     std::string token = params.empty() ? "" : params[0];
-//     sendToClient(fd, "PONG :" + token);
-// }
-
 void Server::processCommand(int fd, const std::string& line)
 {
     std::istringstream iss(line);
@@ -233,8 +217,6 @@ void Server::processCommand(int fd, const std::string& line)
         handleTOPIC(fd, params);
     else if (command == "MODE")
         handleMODE(fd, params);
-    else if (command == "PART")
-        handlePART(fd, params);
     else if (command == "QUIT")
         handleQUIT(fd, params);
 }
@@ -267,7 +249,17 @@ void Server::handleClientData(int fd)
            (pos = buffer.find("\n")) != std::string::npos)
            {
         std::string line = buffer.substr(0, pos);
-        buffer = buffer.substr(pos + (buffer[pos] == '\r' ? 2 : 1));
+        // buffer = buffer.substr(pos + (buffer[pos] == '\r' ? 2 : 1));
+        int skipLength;
+        if (buffer[pos] == '\r')
+        {
+            skipLength = 2; // Skip \r\n (Windows newline)
+        }
+        else
+        {
+            skipLength = 1; // Skip \n (Unix newline) or just a single char
+        }
+        buffer = buffer.substr(pos + skipLength);
         if (!line.empty())
         {
             std::cout << "Command from " << fd << ": " << line << std::endl;
