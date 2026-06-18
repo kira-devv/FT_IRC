@@ -17,7 +17,8 @@ void Server::handleINVITE(int fd, const std::vector<std::string>& params)
     }
     std::string target_nick = params[0];
     std::string ch_name = params[1];
-    if (channels.find(ch_name) == channels.end()) {
+    if (channels.find(ch_name) == channels.end())
+    {
         sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");
         return;
     }

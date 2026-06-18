@@ -15,7 +15,14 @@ void Server::handleKICK(int fd, const std::vector<std::string>& params)
     }
     std::string ch_name = params[0];
     std::string target_nick = params[1];
-    std::string reason = (params.size() > 2) ? params[2] : clients[fd].getNickname();
+    std::string reason;
+    if (params.size() > 2)
+    {
+        reason = params[2];
+    } else
+    {
+        reason = clients[fd].getNickname();
+    }
     if (channels.find(ch_name) == channels.end())
     {
         sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + ch_name + " :No such channel");

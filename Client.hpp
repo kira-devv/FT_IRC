@@ -30,14 +30,12 @@ public:
     std::string getPrefix() const {
         return nickname + "!" + username + "@localhost";
     }
-    
     // Setters
     void setNickname(const std::string& nick) { nickname = nick; }
     void setUsername(const std::string& user) { username = user; }
     void setRealname(const std::string& real) { realname = real; }
     void setRegistered(bool reg) { registered = reg; }
     void setPassOk(bool ok) { pass_ok = ok; }
-    
     // Buffer management
     void appendToRecvBuffer(const std::string& data) { recv_buffer += data; }
     void clearRecvBuffer() { recv_buffer.clear(); }
