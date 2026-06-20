@@ -1,19 +1,6 @@
 #include "SERVER.hpp"
 
-bool Server::isValiDateNick(const std::string& nick)
-{
-    if (nick.empty() || nick.length() > 9)
-        return false;
 
-    for (size_t i = 0; i < nick.length(); i++)
-    {
-        if (!std::isalnum(nick[i]) &&
-            nick[i] != '_' &&
-            nick[i] != '-')
-            return false;
-    }
-    return true;
-}
 void Server::handlePASS(int fd, const std::vector<std::string>& params) {
     if (params.size() != 1) {
         sendToClient(fd, ":server 461 * PASS :Not enough parameters");
@@ -34,7 +21,40 @@ void Server::handlePASS(int fd, const std::vector<std::string>& params) {
 
     clients[fd].setPassOk(true);   
 }
+static bool isNickSpecial(char c)
+{
+    return c == '[' || c == ']' ||
+           c == '\\' ||
+           c == '`' ||
+           c == '_' ||
+           c == '^' ||
+           c == '{' ||
+           c == '|' ||
+           c == '}';
+}
 
+bool Server::isValiDateNick(const std::string& nick)
+{
+    if (nick.empty() || nick.length() > 9)
+        return false;
+
+    // First character: letter or special
+    if (!std::isalpha(static_cast<unsigned char>(nick[0])) &&
+        !isNickSpecial(nick[0]))
+        return false;
+
+    for (size_t i = 1; i < nick.length(); ++i)
+    {
+        char c = nick[i];
+
+        if (!std::isalnum(static_cast<unsigned char>(c)) &&
+            !isNickSpecial(c) &&
+            c != '-')
+            return false;
+    }
+
+    return true;
+}
 void Server::handleNICK(int fd, const std::vector<std::string>& params) {
     if (params.empty()) {
         sendToClient(fd, ":server 431 * :No nickname given");

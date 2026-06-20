@@ -73,13 +73,22 @@ void Server::handleMODE(int fd, const std::vector<std::string>& params)
         }
         else if (mode == 'k')
         {
-            if (adding && param_idx < params.size())
+            if(adding)
             {
+                if (param_idx >= params.size())
+                {
+                    sendToClient(fd,
+                        ":server 461 " + clients[fd].getNickname() +
+                        " MODE :Not enough parameters");
+                    continue;
+                }
+
                 ch.setPassword(params[param_idx]);
                 applied_modes += "+k";
                 mode_params += " " + params[param_idx];
                 param_idx++;
-            } else if (!adding)
+            }
+            else
             {
                 ch.setPassword("");
                 applied_modes += "-k";

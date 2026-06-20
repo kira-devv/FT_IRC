@@ -69,6 +69,7 @@ public:
     ~Server();
     void Get_socket();
     void acceptnewclient();
+    void run();
 
 };
 

@@ -111,7 +111,7 @@ void Server::handleClientData(int fd)
         if (!line.empty())
         {
             std::cout << "Command from " << fd << ": " << line << std::endl;
-            std::cout << "this is the line " << line << std::endl; 
+            // std::cout << "this is the line " << line << std::endl; 
             processCommand(fd, line);
         }
     }
