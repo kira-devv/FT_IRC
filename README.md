@@ -1,4 +1,5 @@
-*This project has been created as part of the 42 curriculum by [eabourao] [ahalaoui] [asalaoui].*
+*This project has been created as part of the 42 curriculum by [eabourao] [ahalaoui] [asalaouils
+].*
 
 # ft_irc
 

@@ -1,35 +1,47 @@
-NAME = ircserv
-BOT = ircbot
-CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98
-SERVER_SRCS = main.cpp \
+NAME        = ircserv
+BONUS_NAME  = ircbot
+
+CXX         = c++
+CXXFLAGS    = -Wall -Wextra -Werror -std=c++98
+
+SRC         = main.cpp \
               SERVER.cpp \
               Client.cpp \
               channel.cpp \
-              join.cpp \
-              invit.cpp \
-              quit.cpp \
-              kick.cpp \
-              mode.cpp \
-              privmsg.cpp \
-              topic.cpp \
               auto.cpp \
+              join.cpp \
+              privmsg.cpp \
+              kick.cpp \
+              invit.cpp \
+              topic.cpp \
+              mode.cpp \
+              quit.cpp \
               check.cpp
 
-SERVER_OBJS = $(SERVER_SRCS:.cpp=.o)
-BOT_SRCS = bot.cpp
-BOT_OBJS = $(BOT_SRCS:.cpp=.o)
-all: $(NAME) $(BOT)
-$(NAME): $(SERVER_OBJS)
-	$(CXX) $(CXXFLAGS) $(SERVER_OBJS) -o $(NAME)
-$(BOT): $(BOT_OBJS)
-	$(CXX) $(CXXFLAGS) $(BOT_OBJS) -o $(BOT)
-%.o: %.cpp
+BONUS_SRC   = bot.cpp
+
+OBJ         = $(SRC:.cpp=.o)
+BONUS_OBJ   = $(BONUS_SRC:.cpp=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJ)
+	$(CXX) $(CXXFLAGS) -o $(NAME) $(OBJ)
+
+bonus: $(BONUS_NAME)
+
+$(BONUS_NAME): $(BONUS_OBJ)
+	$(CXX) $(CXXFLAGS) -o $(BONUS_NAME) $(BONUS_OBJ)
+
+%.o: %.cpp Channel.hpp  Client.hpp  SERVER.hpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
 clean:
-	rm -f $(SERVER_OBJS) $(BOT_OBJS)
+	rm -f $(OBJ) $(BONUS_OBJ)
+
 fclean: clean
-	rm -f $(NAME) $(BOT)
+	rm -f $(NAME) $(BONUS_NAME)
+
 re: fclean all
 
-#add the bot in the rm -rf 
+.PHONY: clean
