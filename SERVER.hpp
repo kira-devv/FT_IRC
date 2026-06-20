@@ -48,7 +48,8 @@ private:
     // for handling unsent buffer for a slow client or a send failure
     void handleSendReady(int fd);
     void registerPollout(int fd);
-    
+    bool isValiDateNick(const std::string& nick);
+
     // Command handlers
     void handlePASS(int fd, const std::vector<std::string>& params);
     void handleNICK(int fd, const std::vector<std::string>& params);

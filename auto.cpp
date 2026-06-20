@@ -1,8 +1,21 @@
 #include "SERVER.hpp"
 
+bool Server::isValiDateNick(const std::string& nick)
+{
+    if (nick.empty() || nick.length() > 9)
+        return false;
 
+    for (size_t i = 0; i < nick.length(); i++)
+    {
+        if (!std::isalnum(nick[i]) &&
+            nick[i] != '_' &&
+            nick[i] != '-')
+            return false;
+    }
+    return true;
+}
 void Server::handlePASS(int fd, const std::vector<std::string>& params) {
-    if (params.empty()) {
+    if (params.size() != 1) {
         sendToClient(fd, ":server 461 * PASS :Not enough parameters");
         return;
     }
@@ -10,11 +23,16 @@ void Server::handlePASS(int fd, const std::vector<std::string>& params) {
         sendToClient(fd, ":server 462 * :You may not reregister");
         return;
     }
-    if (params[0] == password) {
-        clients[fd].setPassOk(true);
-    } else {
-        sendToClient(fd, ":server 464 * :Password incorrect");
+    if(clients[fd].isPassOk()){
+        sendToClient(fd, ":server 462 * :You may not reregister");
+        return;
     }
+    if(params[0] != password){
+        sendToClient(fd, ":server 464 * :Password incorrect");
+        return;
+    }
+
+    clients[fd].setPassOk(true);   
 }
 
 void Server::handleNICK(int fd, const std::vector<std::string>& params) {
@@ -22,7 +40,16 @@ void Server::handleNICK(int fd, const std::vector<std::string>& params) {
         sendToClient(fd, ":server 431 * :No nickname given");
         return;
     }
+    if(params.size() != 1){
+        sendToClient(fd, ":server 461 * :Not enough parameters");
+        return;
+    }
     std::string new_nick = params[0];
+    if(!isValiDateNick(new_nick))
+    {
+        sendToClient(fd, ":server 432 * " + new_nick + " :Erroneous nickname");
+        return;
+    }
     if (getClientByNick(new_nick) != NULL) {
         sendToClient(fd, ":server 433 * " + new_nick + " :Nickname is already in use");
         return;

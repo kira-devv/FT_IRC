@@ -48,29 +48,6 @@ Channel operators can:
 * Give/remove operator privileges
 * Enable invite-only mode
 
----
-
-## Project Structure
-
-```text
-ft_irc/
-├── include/
-│   ├── Server.hpp
-│   ├── Client.hpp
-│   ├── Channel.hpp
-│   └── ...
-├── src/
-│   ├── main.cpp
-│   ├── Server.cpp
-│   ├── Client.cpp
-│   ├── Channel.cpp
-│   └── ...
-├── Makefile
-└── README.md
-```
-
----
-
 ## Compilation
 
 Compile the project using:
