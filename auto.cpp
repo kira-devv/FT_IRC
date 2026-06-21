@@ -56,43 +56,13 @@ bool Server::isValiDateNick(const std::string& nick)
 
     return true;
 }
-// void Server::handleNICK(int fd, const std::vector<std::string>& params) {
-//     if (!clients[fd].isPassOk()) {
-//         sendToClient(fd, ":server 451 * :You have not registered (PASS required)");
-//         return;
-//     }
-//     if (params.empty()) {
-//         sendToClient(fd, ":server 431 * :No nickname given");
-//         return;
-//     }
-//     if(params.size() != 1){
-//         sendToClient(fd, ":server 461 * :Not enough parameters");
-//         return;
-//     }
-//     std::string new_nick = params[0];
-//     if(!isValiDateNick(new_nick))
-//     {
-//         sendToClient(fd, ":server 432 * " + new_nick + " :Erroneous nickname");
-//         return;
-//     }
-//     if (getClientByNick(new_nick) != NULL) {
-//         sendToClient(fd, ":server 433 * " + new_nick + " :Nickname is already in use");
-//         return;
-//     }
-//     std::string old_nick = clients[fd].getNickname();
-//     clients[fd].setNickname(new_nick);
-//     if (!old_nick.empty()) {
-//         sendToClient(fd, ":" + old_nick + " NICK :" + new_nick);
-//     }
-//     if (!clients[fd].isRegistered() && clients[fd].isPassOk() && 
-//         !clients[fd].getNickname().empty() && !clients[fd].getUsername().empty()) {
-//         clients[fd].setRegistered(true);
-//         sendWelcome(fd);
-//     }
-// }
 
 void Server::handleNICK(int fd, const std::vector<std::string>& params)
 {
+    if (!clients[fd].isPassOk()) {
+        sendToClient(fd, ":server 451 * :You have not registered (PASS required)");
+        return;
+    }
     if (params.empty()) {
         sendToClient(fd, ":server 431 * :No nickname given");
         return;
@@ -108,24 +78,24 @@ void Server::handleNICK(int fd, const std::vector<std::string>& params)
         return;
     }
     std::string old_nick = clients[fd].getNickname();
-    std::string old_prefix = clients[fd].getPrefix();
+    std::string old = clients[fd].getPrefix();
     clients[fd].setNickname(new_nick);
     if (clients[fd].isRegistered()) {
-        std::string nick_msg = ":" + old_prefix + " NICK :" + new_nick;
+        std::string nick_msg = ":" + old + " NICK :" + new_nick;
         sendToClient(fd, nick_msg);
-        std::set<int> targets_to_notify;
+        std::set<int> client_in;
         for (std::map<std::string, Channel>::iterator it = channels.begin(); it != channels.end(); ++it) {
             if (it->second.isMember(fd)) {
                 const std::set<int>& members = it->second.getMembers();
-                for (std::set<int>::const_iterator mit = members.begin(); mit != members.end(); ++mit) {
-                    if (*mit != fd) {
-                        targets_to_notify.insert(*mit);
+                for (std::set<int>::const_iterator memb_in = members.begin(); memb_in != members.end(); ++memb_in) {
+                    if (*memb_in != fd) {
+                        client_in.insert(*memb_in);
                     }
                 }
             }
         }
-        for (std::set<int>::const_iterator tit = targets_to_notify.begin(); tit != targets_to_notify.end(); ++tit) {
-            sendToClient(*tit, nick_msg);
+        for (std::set<int>::const_iterator it_nic = client_in.begin(); it_nic != client_in.end(); ++it_nic) {
+            sendToClient(*it_nic, nick_msg);
         }
     }
     else {
