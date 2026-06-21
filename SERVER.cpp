@@ -1,11 +1,6 @@
-
-
 #include "SERVER.hpp"
 
-
 extern volatile bool g_stop;
-
-
 void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
@@ -28,8 +23,6 @@ void Server::sendError(int fd)
     std::string nick = clients[fd].getNickname().empty() ? "*" : clients[fd].getNickname();
     sendToClient(fd, ":server 421 " + nick + " UNKNOWN :Unknown command");
 }
-
-
 
 //handling the pollout
 void Server::registerPollout(int fd) {
@@ -119,8 +112,6 @@ void Server::handleClientData(int fd)
     clients[fd].clearRecvBuffer();
     clients[fd].appendToRecvBuffer(buffer);
 }
-
-
 
 //maaaahdi
 Server::Server(std::string Name, std::string Password, std::string Port) 

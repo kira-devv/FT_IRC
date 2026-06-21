@@ -1,4 +1,5 @@
 #include "SERVER.hpp"
+
 std::vector<std::string> Server::splitKeepEmpty(const std::string& str, char delim) {
     std::vector<std::string> tokens;
     std::stringstream ss(str);

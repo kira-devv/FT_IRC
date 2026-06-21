@@ -13,7 +13,11 @@ void Server::handlePART(int fd, const std::vector<std::string>& params)
         return;
     }
     std::vector<std::string> channel_names = split(params[0], ',');
-    std::string reason = (params.size() > 1) ? params[1] : "Leaving";
+    std::string reason = "";
+    if (params.size() > 1)
+        reason = params[1];
+    else
+        reason = "Leaving";
     for (size_t i = 0; i < channel_names.size(); ++i)
     {
         std::string ch_name = channel_names[i];

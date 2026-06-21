@@ -42,7 +42,9 @@ Client* Server::getClientByNick(const std::string& nick) {
 
 int Server::getFdByNick(const std::string& nick) {
     Client* client = getClientByNick(nick);
-    return client ? client->getFd() : -1;
+    if (client != nullptr)
+        return client->getFd();
+    return -1;
 }
 
 std::vector<std::string> Server::split(const std::string& str, char delim) {
