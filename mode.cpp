@@ -1,5 +1,15 @@
 #include "SERVER.hpp"
-
+bool isVlidLimit(const std::string& str)
+{
+    if(str.empty())
+        return false;
+    for(size_t i =0 ; i < str.size(); i++)
+    {
+       if(!std::isdigit(str[i]))
+            return false;
+    }
+    return std::atoi(str.c_str()) > 0;      
+}
 void Server::handleMODE(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())
@@ -109,16 +119,31 @@ void Server::handleMODE(int fd, const std::vector<std::string>& params)
                 }
                 param_idx++;
             }
-        } else if (mode == 'l')
+        } 
+        else if (mode == 'l')
         {
-            if (adding && param_idx < params.size())
+            if (adding)
             {
-                int limit = atoi(params[param_idx].c_str());
-                ch.setUserLimit(limit);
+                if (param_idx >= params.size())
+                {
+                    sendToClient(fd,
+                        ":server 461 " + clients[fd].getNickname() +
+                        " MODE :Not enough parameters");
+                    continue;
+                }
+
+                const std::string& limitStr = params[param_idx++];
+
+                if (!isVlidLimit(limitStr)){
+                    sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " MODE :Invalid limit");
+                    continue;
+                }
+
+                ch.setUserLimit(std::atoi(limitStr.c_str()));
                 applied_modes += "+l";
-                mode_params += " " + params[param_idx];
-                param_idx++;
-            } else if (!adding)
+                mode_params += " " + limitStr;
+            }
+            else
             {
                 ch.setUserLimit(0);
                 applied_modes += "-l";
