@@ -1,10 +1,7 @@
-<<<<<<< HEAD
-=======
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
 
->>>>>>> 3926849d763ca282a7253bcd18f9f68ac9237646
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netdb.h>

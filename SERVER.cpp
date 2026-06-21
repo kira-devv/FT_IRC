@@ -25,7 +25,8 @@ void Server::sendToClient(int fd, const std::string& msg) {
 
 void Server::sendError(int fd)
 {
-    sendToClient(fd, "server 451 * :Invalid Commend");
+    std::string nick = clients[fd].getNickname().empty() ? "*" : clients[fd].getNickname();
+    sendToClient(fd, ":server 421 " + nick + " UNKNOWN :Unknown command");
 }
 
 
