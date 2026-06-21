@@ -1,5 +1,3 @@
-
-
 #include "SERVER.hpp"
 
 void Server::handleQUIT(int fd, const std::vector<std::string>& params)

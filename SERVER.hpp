@@ -1,6 +1,7 @@
+#ifndef SERVER_HPP
+#define SERVER_HPP
 
 
-#pragma once
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netdb.h>
@@ -74,3 +75,4 @@ public:
 
 };
 
+#endif

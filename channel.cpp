@@ -1,27 +1,28 @@
 #include "Channel.hpp"
 
-Channel::Channel() : name(""), topic(""), password(""),  invite_only(false), topic_restricted(true), user_limit(0) {}
+Channel::Channel() : name(""), topic(""), password(""),  invite_only(false), topic_restricted(true), user_limit(0) {} // default
 
 Channel::Channel(const std::string& name) : name(name), topic(""), password(""), invite_only(false), topic_restricted(true), user_limit(0) {}
 
-void Channel::addMember(int client_fd) {members.insert(client_fd);}
+void Channel::addMember(int client_fd) { members.insert(client_fd); } // add new member in channel
 
-void Channel::removeMember(int client_fd)
+void Channel::removeMember(int client_fd) // remove member from the list of members and operators and inviter_users
 {
     members.erase(client_fd);
     operators.erase(client_fd);
     invited_users.erase(client_fd);
 }
 
-bool Channel::isMember(int client_fd) const{return members.find(client_fd) != members.end();}
+bool Channel::isMember(int client_fd) const{ return members.find(client_fd) != members.end(); } // check if is a member in a channel
 
-const std::set<int>& Channel::getMembers() const{return members;}
+const std::set<int>& Channel::getMembers() const{ return members; } // get members 
 
-void Channel::addOperator(int client_fd){ operators.insert(client_fd);}
+void Channel::addOperator(int client_fd){ operators.insert(client_fd);} // add member to the operator list 
 
-void Channel::removeOperator(int client_fd){ operators.erase(client_fd);}
+void Channel::removeOperator(int client_fd){ operators.erase(client_fd);} // remove member from the operator list 
 
-bool Channel::isOperator(int client_fd) const { return operators.find(client_fd) != operators.end(); }
+
+bool Channel::isOperator(int client_fd) const { return operators.find(client_fd) != operators.end(); } // check if is this member is operator
 
 void Channel::addInvite(int client_fd) { invited_users.insert(client_fd); }
 

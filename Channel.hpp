@@ -1,5 +1,6 @@
+#ifndef CHANNEL_HPP
+#define CHANNEL_HPP
 
-#pragma once
 #include <string>
 #include <vector>
 #include <set>
@@ -53,3 +54,5 @@ class Channel
         
         size_t getMemberCount() const;
 };
+
+#endif

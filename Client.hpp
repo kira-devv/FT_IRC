@@ -1,5 +1,6 @@
+#ifndef CLIENT_HPP
+#define CLIENT_HPP
 
-#pragma once
 #include <iostream>
 
 class Client 
@@ -42,3 +43,5 @@ public:
     void appendToSendBuffer(const std::string& data) { send_buffer += data; }
     void clearSendBuffer() { send_buffer.clear(); }
 };
+
+#endif
