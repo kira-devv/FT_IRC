@@ -60,6 +60,7 @@ private:
     void handleINVITE(int fd, const std::vector<std::string>& params);
     void handleTOPIC(int fd, const std::vector<std::string>& params);
     void handleMODE(int fd, const std::vector<std::string>& params);
+    void handlePART(int fd, const std::vector<std::string>& params);
     void handleQUIT(int fd, const std::vector<std::string>& params);
     void sendWelcome(int fd);
     //error handling

@@ -143,6 +143,8 @@ void Server::processCommand(int fd, const std::string& line)
         handleTOPIC(fd, params);
     else if (command == "MODE")
         handleMODE(fd, params);
+    else if (command == "PART")
+        handlePART(fd, params);
     else if (command == "QUIT")
         handleQUIT(fd, params);
     else

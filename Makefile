@@ -16,9 +16,10 @@ SRC         = main.cpp \
               topic.cpp \
               mode.cpp \
               quit.cpp \
-              check.cpp
+              part.cpp \
+              check.cpp 
 
-BONUS_SRC   = bot.cpp
+BONUS_SRC   = bot_bonus.cpp
 
 OBJ         = $(SRC:.cpp=.o)
 BONUS_OBJ   = $(BONUS_SRC:.cpp=.o)
