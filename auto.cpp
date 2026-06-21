@@ -57,6 +57,10 @@ bool Server::isValiDateNick(const std::string& nick)
     return true;
 }
 void Server::handleNICK(int fd, const std::vector<std::string>& params) {
+    if (!clients[fd].isPassOk()) {
+        sendToClient(fd, ":server 451 * :You have not registered (PASS required)");
+        return;
+    }
     if (params.empty()) {
         sendToClient(fd, ":server 431 * :No nickname given");
         return;
@@ -90,6 +94,10 @@ void Server::handleNICK(int fd, const std::vector<std::string>& params) {
 }
 
 void Server::handleUSER(int fd, const std::vector<std::string>& params) {
+   if (!clients[fd].isPassOk()) {
+        sendToClient(fd, ":server 451 * :You have not registered (PASS required)");
+        return;
+    }
     if (params.size() < 4) {
         sendToClient(fd, ":server 461 * USER :Not enough parameters");
         return;
