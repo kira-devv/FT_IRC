@@ -1,5 +1,13 @@
 #include "SERVER.hpp"
-
+std::vector<std::string> Server::splitKeepEmpty(const std::string& str, char delim) {
+    std::vector<std::string> tokens;
+    std::stringstream ss(str);
+    std::string token;
+    while (std::getline(ss, token, delim)) {
+        tokens.push_back(token);
+    }
+    return tokens;
+}
 void Server::handleJOIN(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())
@@ -16,7 +24,7 @@ void Server::handleJOIN(int fd, const std::vector<std::string>& params)
     std::vector<std::string> keys; 
     if (params.size() > 1) // if there more than one params that mean the keys 
     {
-        keys = split(params[1], ',');
+        keys = splitKeepEmpty(params[1], ',');
     }
     for (size_t i = 0; i < channel_names.size(); ++i)
     {

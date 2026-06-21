@@ -63,6 +63,7 @@ private:
     void handleMODE(int fd, const std::vector<std::string>& params);
     void handlePART(int fd, const std::vector<std::string>& params);
     void handleQUIT(int fd, const std::vector<std::string>& params);
+    std::vector<std::string> splitKeepEmpty(const std::string& str, char delim);
     void sendWelcome(int fd);
     //error handling
     void sendError(int fd);
