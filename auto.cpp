@@ -21,6 +21,7 @@ void Server::handlePASS(int fd, const std::vector<std::string>& params) {
 
     clients[fd].setPassOk(true);   
 }
+
 static bool isNickSpecial(char c)
 {
     return c == '[' || c == ']' ||

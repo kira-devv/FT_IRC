@@ -16,8 +16,7 @@ SRC         = main.cpp \
               topic.cpp \
               mode.cpp \
               quit.cpp \
-              part.cpp \
-              check.cpp 
+              part.cpp 
 
 BONUS_SRC   = bot_bonus.cpp
 
