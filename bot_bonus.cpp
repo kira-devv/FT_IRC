@@ -84,11 +84,11 @@ class Bot
     {
         std::cout << "Received: " << line << std::endl;
         
-        if (line.find("PING") == 0) {
-            std::string pong = "PONG " + line.substr(5);
-            sendMsg(pong);
-            return;
-        }
+        // if (line.find("PING") == 0) {
+        //     std::string pong = "PONG " + line.substr(5);
+        //     sendMsg(pong);
+        //     return;
+        // }
         size_t privmsg_pos = line.find("PRIVMSG");
         if (privmsg_pos == std::string::npos)
             return;
