@@ -1,5 +1,6 @@
+#ifndef CLIENT_HPP
+#define CLIENT_HPP
 
-#pragma once
 #include <iostream>
 
 class Client 
@@ -26,7 +27,7 @@ public:
     std::string getRecvBuffer() const { return recv_buffer; }
     std::string getSendBuffer() const { return send_buffer; } //new
     bool isRegistered() const { return registered; }
-    bool isPassOk() const { return pass_ok; }
+   bool isPassOk() const { return pass_ok; }
     std::string getPrefix() const {
         return nickname + "!" + username + "@localhost";
     }
@@ -35,10 +36,12 @@ public:
     void setUsername(const std::string& user) { username = user; }
     void setRealname(const std::string& real) { realname = real; }
     void setRegistered(bool reg) { registered = reg; }
-    void setPassOk(bool ok) { pass_ok = ok; }
+   void setPassOk(bool ok) { pass_ok = ok; }
     // Buffer management
     void appendToRecvBuffer(const std::string& data) { recv_buffer += data; }
     void clearRecvBuffer() { recv_buffer.clear(); }
     void appendToSendBuffer(const std::string& data) { send_buffer += data; }
     void clearSendBuffer() { send_buffer.clear(); }
 };
+
+#endif

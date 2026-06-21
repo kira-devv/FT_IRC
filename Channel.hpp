@@ -1,5 +1,6 @@
+#ifndef CHANNEL_HPP
+#define CHANNEL_HPP
 
-#pragma once
 #include <string>
 #include <vector>
 #include <set>
@@ -17,7 +18,6 @@ class Channel
     // Channel modes
         bool invite_only;                // +i
         bool topic_restricted;           // +t (only operators can change topic)
-      //  bool has_password;               // +k
         int user_limit;                  // +l (0 = no limit)
     public:
         Channel();
@@ -53,3 +53,5 @@ class Channel
         
         size_t getMemberCount() const;
 };
+
+#endif
