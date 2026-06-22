@@ -1,16 +1,5 @@
 #include "SERVER.hpp"
 
-bool Server::handleCTCP(int fd, int target_fd, const std::string& target_name, const std::string& message)
-{
-    const char CTCP_DELIM = '\x01';
-    if (message.size() < 2 || message[0] != CTCP_DELIM || message[message.size() - 1] != CTCP_DELIM)
-        return false; // not CTCP, let the caller relay it normally
-    std::cout << "[CTCP] " << clients[fd].getNickname() << " -> " << target_name << " : " << message.substr(1, message.size() - 2) << std::endl;
-    std::string msg = ":" + clients[fd].getPrefix() + " PRIVMSG " + target_name + " :" + message;
-    sendToClient(target_fd, msg);
-    return true;
-}
-
 void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())
@@ -46,8 +35,6 @@ void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params)
             sendToClient(fd, ":server 401 " + clients[fd].getNickname() + " " + target + " :No such nick/channel");
             return;
         }
-        if (handleCTCP(fd, target_fd, target, message)) // DCC and other CTCP
-            return;
         std::string msg = ":" + clients[fd].getPrefix() + " PRIVMSG " + target + " :" + message;
         sendToClient(target_fd, msg);
     }

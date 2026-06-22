@@ -5,23 +5,15 @@ void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
         full_msg += "\r\n";
-    
     ssize_t sent = send(fd, full_msg.c_str(), full_msg.length(), 0);
     if (sent < 0) {
         perror("send");
         return;
-    }
-    // If not all bytes were sent, buffer the remaining ones
+    } // If not all bytes were sent, buffer the remaining ones
     if (sent < (ssize_t)full_msg.length()) {
         clients[fd].appendToSendBuffer(full_msg.substr(sent));
         registerPollout(fd);
     }
-}
-
-void Server::sendError(int fd)
-{
-    std::string nick = clients[fd].getNickname().empty() ? "*" : clients[fd].getNickname();
-    sendToClient(fd, ":server 421 " + nick + " UNKNOWN :Unknown command");
 }
 
 //handling the pollout

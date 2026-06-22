@@ -1,7 +1,6 @@
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
-
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netdb.h>

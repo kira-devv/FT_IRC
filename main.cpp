@@ -1,5 +1,3 @@
-
-
 #include "SERVER.hpp"
 #include <csignal> 
 
@@ -13,7 +11,10 @@ void handle_sigint(int)
 int main(int ac, char *av[])
 {
 	if (ac != 3)
+	{
+		std::cerr << "Not valid number of arguments" << std::endl;
 		return 1;
+	}
 	if (std::string(av[2]).find(' ') != std::string::npos) {
 		std::cerr << "Error: password cannot contain spaces" << std::endl;
 		return 1;

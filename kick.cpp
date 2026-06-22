@@ -21,15 +21,15 @@ void Server::handleKICK(int fd, const std::vector<std::string>& params)
         reason = params[2];
     } else
     {
-        reason = clients[fd].getNickname(); // he dont give the reason so we do the nickname of the operator is the reason
+        reason = clients[fd].getNickname();
     }
-    if (channels.find(channel_name) == channels.end()) // check if the channel is exsiste or not 
+    if (channels.find(channel_name) == channels.end())
     {
         sendToClient(fd, ":server 403 " + clients[fd].getNickname() + " " + channel_name + " :No such channel");
         return;
     }
     Channel& channel = channels[channel_name];
-    if (!channel.isMember(fd)) // check if the operator is member of this channel or not 
+    if (!channel.isMember(fd))
     {
         sendToClient(fd, ":server 442 " + clients[fd].getNickname() + " " + channel_name + " :You're not on that channel");
         return;
@@ -39,15 +39,15 @@ void Server::handleKICK(int fd, const std::vector<std::string>& params)
         sendToClient(fd, ":server 482 " + clients[fd].getNickname() + " " + channel_name + " :You're not channel operator");
         return;
     }
-    target_fd = getFdByNick(target_name); // get the member how get kick by hes fd 
+    target_fd = getFdByNick(target_name); 
     if (target_fd == -1 || !channel.isMember(target_fd)) // check if the member is a user in the server , and also if is in the channel or not 
     {
         sendToClient(fd, ":server 441 " + clients[fd].getNickname() + " " + target_name + " " + channel_name + " :They aren't on that channel");
         return;
     }
-    std::string kick_msg = ":" + clients[fd].getPrefix() + " KICK " + channel_name + " " + target_name + " :" + reason; // make the msg of kick 
+    std::string kick_msg = ":" + clients[fd].getPrefix() + " KICK " + channel_name + " " + target_name + " :" + reason;
     sendToChannel(channel_name, kick_msg); // send it to all the member of the channel
-    channel.removeMember(target_fd); // remove the member 
+    channel.removeMember(target_fd);
     if (channel.getMemberCount() == 0)
-        channels.erase(channel_name); // if the channel have no members so erase 
+        channels.erase(channel_name);
 }

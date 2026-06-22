@@ -1,7 +1,6 @@
 
 #include "SERVER.hpp"
 
-
 void Server::handleTOPIC(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())

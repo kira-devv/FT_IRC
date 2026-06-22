@@ -9,6 +9,7 @@ std::vector<std::string> Server::splitKeepEmpty(const std::string& str, char del
     }
     return tokens;
 }
+
 void Server::handleJOIN(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())
@@ -35,11 +36,18 @@ void Server::handleJOIN(int fd, const std::vector<std::string>& params)
             continue;
         }
         bool is_new = (channels.find(channel_name) == channels.end()); // check if the channel is new , so we create it 
-        if (is_new) {
-            channels[channel_name] = Channel(channel_name);
-            channels[channel_name].addMember(fd); // first member in the channel
-            channels[channel_name].addOperator(fd); // first member if the operator
-        }
+        // if (is_new) {
+        //     channels[channel_name] = Channel(channel_name);
+        //     channels[channel_name].addMember(fd); // first member in the channel
+        //     channels[channel_name].addOperator(fd); // first member if the operator
+        // }
+    if (is_new) {
+        channels[channel_name] = Channel(channel_name);
+        if (keys.size() > i && !keys[i].empty())
+            channels[channel_name].setPassword(keys[i]);
+        channels[channel_name].addMember(fd);
+        channels[channel_name].addOperator(fd);
+    }
         else // the channel is already exsiste 
         {
             Channel& ch = channels[channel_name]; // take refrence to the channel

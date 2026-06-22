@@ -38,12 +38,10 @@ bool Server::isValiDateNick(const std::string& nick)
 {
     if (nick.empty() || nick.length() > 9)
         return false;
-
     // First character: letter or special
     if (!std::isalpha(static_cast<unsigned char>(nick[0])) &&
         !isNickSpecial(nick[0]))
         return false;
-
     for (size_t i = 1; i < nick.length(); ++i)
     {
         char c = nick[i];
@@ -53,7 +51,6 @@ bool Server::isValiDateNick(const std::string& nick)
             c != '-')
             return false;
     }
-
     return true;
 }
 
@@ -129,6 +126,12 @@ void Server::handleUSER(int fd, const std::vector<std::string>& params) {
     }
 }
 
+void Server::sendError(int fd)
+{
+    std::string nick = clients[fd].getNickname().empty() ? "*" : clients[fd].getNickname();
+    sendToClient(fd, ":server 421 " + nick + " UNKNOWN :Unknown command");
+}
+
 void Server::processCommand(int fd, const std::string& line)
 {
     std::istringstream iss(line);
@@ -170,6 +173,6 @@ void Server::processCommand(int fd, const std::string& line)
     else if (command == "QUIT")
         handleQUIT(fd, params);
     else
-        sendError(fd); //added
+        sendError(fd);
         
 }
