@@ -1,6 +1,5 @@
 #include "SERVER.hpp"
 
-extern volatile bool g_stop;
 void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
