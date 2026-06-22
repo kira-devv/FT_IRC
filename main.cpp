@@ -1,13 +1,10 @@
-
-
 #include "SERVER.hpp"
 #include <csignal> 
 
-volatile bool g_stop = false; //"g_stop never changes inside the loop, so I'll just read it once and check forever."
-//With volatile, the compiler re‑reads g_stop from memory every time the condition is checked.
+volatile bool g_stop = false;
 void handle_sigint(int)
 {
-    g_stop = true;  // ONLY set a flag, nothing else
+    g_stop = true; 
 }
 
 int main(int ac, char *av[])

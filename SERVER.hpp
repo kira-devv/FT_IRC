@@ -67,7 +67,6 @@ private:
     bool handleCTCP(int fd, int target_fd, const std::string& target_name, const std::string& message);
 
     void sendWelcome(int fd);
-    //error handling
     void sendError(int fd);
 public:
     Server(std::string Name, std::string Password, std::string Port);
