@@ -3,15 +3,39 @@ bool Server::handleCTCP(int fd, int target_fd, const std::string& target_name, c
 {
     const char CTCP_DELIM = '\x01';
     if (message.size() < 2 || message[0] != CTCP_DELIM || message[message.size() - 1] != CTCP_DELIM)
-        return false; // not CTCP, let the caller relay it normally
+        return false;
 
-    std::cout << "[CTCP] " << clients[fd].getNickname() << " -> " << target_name
-               << " : " << message.substr(1, message.size() - 2) << std::endl;
+    std::string inner = message.substr(1, message.size() - 2); // strip \x01
 
+    // Handle DCC SEND: fix the IP to 32-bit integer of 127.0.0.1
+    if (inner.substr(0, 8) == "DCC SEND")
+    {
+        // DCC SEND <filename> <ip> <port> <size>
+        std::istringstream iss(inner);
+        std::string dcc, send_word, filename, ip_str, port_str, size_str;
+        iss >> dcc >> send_word >> filename >> ip_str >> port_str >> size_str;
+
+        // Replace IP with 32-bit uint of 127.0.0.1
+        unsigned long fixed_ip = 2130706433UL; // 127.0.0.1 as uint32
+
+        std::ostringstream new_ctcp;
+        new_ctcp << CTCP_DELIM
+                 << "DCC SEND " << filename << " "
+                 << fixed_ip << " "
+                 << port_str << " "
+                 << size_str
+                 << CTCP_DELIM;
+
+        std::string msg = ":" + clients[fd].getPrefix() + " PRIVMSG " + target_name + " :" + new_ctcp.str();
+        sendToClient(target_fd, msg);
+        return true;
+    }
+
+    // All other CTCP: relay as-is
     std::string msg = ":" + clients[fd].getPrefix() + " PRIVMSG " + target_name + " :" + message;
     sendToClient(target_fd, msg);
     return true;
-} 
+}
 void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params)
 {
     if (!clients[fd].isRegistered())
@@ -47,7 +71,7 @@ void Server::handlePRIVMSG(int fd, const std::vector<std::string>& params)
             sendToClient(fd, ":server 401 " + clients[fd].getNickname() + " " + target + " :No such nick/channel");
             return;
         }
-        if (handleCTCP(fd, target_fd, target, message)) // DCC SEND/GET/etc and other CTCP
+        if (handleCTCP(fd, target_fd, target, message))
             return;
         std::string msg = ":" + clients[fd].getPrefix() + " PRIVMSG " + target + " :" + message;
         sendToClient(target_fd, msg);
