@@ -42,7 +42,7 @@ Client* Server::getClientByNick(const std::string& nick) {
 
 int Server::getFdByNick(const std::string& nick) {
     Client* client = getClientByNick(nick);
-    if (client != nullptr)
+    if (client != NULL)
         return client->getFd();
     return -1;
 }
