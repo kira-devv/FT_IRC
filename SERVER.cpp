@@ -1,6 +1,5 @@
 #include "SERVER.hpp"
 
-extern volatile bool g_stop;
 void Server::sendToClient(int fd, const std::string& msg) {
     std::string full_msg = msg;
     if (full_msg[full_msg.length() - 1] != '\n')
@@ -9,25 +8,38 @@ void Server::sendToClient(int fd, const std::string& msg) {
     if (sent < 0) {
         perror("send");
         return;
+<<<<<<< HEAD
     } // If not all bytes were sent, buffer the remaining ones
+=======
+    }
+>>>>>>> refs/remotes/origin/master
     if (sent < (ssize_t)full_msg.length()) {
         clients[fd].appendToSendBuffer(full_msg.substr(sent));
         registerPollout(fd);
     }
 }
 
+<<<<<<< HEAD
 //handling the pollout
+=======
+void Server::sendError(int fd)
+{
+    std::string nick = clients[fd].getNickname().empty() ? "*" : clients[fd].getNickname();
+    sendToClient(fd, ":server 421 " + nick + " UNKNOWN :Unknown command");
+}
+
+>>>>>>> refs/remotes/origin/master
 void Server::registerPollout(int fd) {
     for (size_t i = 0; i < poll_fds.size(); ++i) {
         if (poll_fds[i].fd == fd) {
-            poll_fds[i].events |= POLLOUT;  // Add POLLOUT event equiviland to poll_fds[i].events = poll_fds[i].events | POLLOUT;
+            poll_fds[i].events |= POLLOUT;
             return;
         }
     }
 }
 
 void Server::handleSendReady(int fd) {
-    if (clients.find(fd) == clients.end()) // client disconnecting before the reaching the handleclientready(fd)
+    if (clients.find(fd) == clients.end())
         return;
     std::string buffer = clients[fd].getSendBuffer();
     if (buffer.empty())
@@ -38,23 +50,19 @@ void Server::handleSendReady(int fd) {
         return;
     }
     if (sent == (ssize_t)buffer.length()) {
-        // All data sent successfully
         clients[fd].clearSendBuffer();
-        // Remove POLLOUT from this socket
         for (size_t i = 0; i < poll_fds.size(); ++i) {
             if (poll_fds[i].fd == fd) {
-                poll_fds[i].events &= ~POLLOUT; //so basically &= sais keep everything as it and this one ~ changes only the pollout
+                poll_fds[i].events &= ~POLLOUT;
                 return;
             }
         }
     } else {
-        // Partial send, keep remaining in buffer
         clients[fd].clearSendBuffer();
         clients[fd].appendToSendBuffer(buffer.substr(sent));
     }
 }
 
-//get back in here
 void Server::handleClientData(int fd)
 {
     char buf[512];
@@ -83,21 +91,19 @@ void Server::handleClientData(int fd)
            (pos = buffer.find("\n")) != std::string::npos)
     {
         std::string line = buffer.substr(0, pos);
-        // buffer = buffer.substr(pos + (buffer[pos] == '\r' ? 2 : 1));
         int skipLength;
         if (buffer[pos] == '\r')
         {
-            skipLength = 2; // Skip \r\n (Windows newline)
+            skipLength = 2;
         }
         else
         {
-            skipLength = 1; // Skip \n (Unix newline) or just a single char
+            skipLength = 1;
         }
         buffer = buffer.substr(pos + skipLength);
         if (!line.empty())
         {
             std::cout << "Command from " << fd << ": " << line << std::endl;
-            // std::cout << "this is the line " << line << std::endl; 
             processCommand(fd, line);
         }
     }
@@ -105,7 +111,6 @@ void Server::handleClientData(int fd)
     clients[fd].appendToRecvBuffer(buffer);
 }
 
-//maaaahdi
 Server::Server(std::string Name, std::string Password, std::string Port) 
     : name(Name), password(Password), port(Port), socket_fd(-1){}
 
