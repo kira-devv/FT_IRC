@@ -1,5 +1,4 @@
-*This project has been created as part of the 42 curriculum by [eabourao] [ahalaoui] [asalaouils
-].*
+*This project has been created as part of the 42 curriculum by [eabourao] [ahalaoui] [asalaoui].*
 
 # ft_irc
 
@@ -107,17 +106,6 @@ You can use:
 * LimeChat
 * netcat (for testing)
 
-### HexChat
-
-1. Open HexChat.
-2. Create a new network.
-3. Set:
-
-```text
-Server: localhost
-Port: 6667
-Password: secretpass
-```
 
 4. Connect.
 
@@ -345,7 +333,6 @@ MODE #general -o john
 * Communication: TCP sockets
 * Multiplexing: poll()
 * No threads used
-* Event-driven architecture
 * RFC 1459 inspired implementation
 
 ---
@@ -364,8 +351,12 @@ MODE #general -o john
 * Beej's Guide to Network Programming
 * Linux Manual Pages (`man socket`, `man poll`, `man bind`, `man listen`, `man accept`)
 
+### AI Usage
+* We used AI as an assistant during development. Here is what we used it for:
+* Understanding the IRC protocol — we asked it to explain parts of RFC 1459 in simple terms, like how registration works and how channel modes work.
+* Debugging — when something was not working, we describe the problem and it helps us find the cause to fix it.
+
 ### C++
 
 * cppreference.com
 * cplusplus.com
-

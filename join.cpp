@@ -22,7 +22,7 @@ void Server::handleJOIN(int fd, const std::vector<std::string>& params)
         sendToClient(fd, ":server 461 " + clients[fd].getNickname() + " JOIN :Not enough parameters");
         return;
     }
-    std::vector<std::string> channel_names = split(params[0], ','); // to join many channels same time 
+    std::vector<std::string> channel_names = splitKeepEmpty(params[0], ','); // to join many channels same time 
     std::vector<std::string> keys; 
     if (params.size() > 1) // if there more than one params that mean the keys 
     {
@@ -36,11 +36,6 @@ void Server::handleJOIN(int fd, const std::vector<std::string>& params)
             continue;
         }
         bool is_new = (channels.find(channel_name) == channels.end()); // check if the channel is new , so we create it 
-        // if (is_new) {
-        //     channels[channel_name] = Channel(channel_name);
-        //     channels[channel_name].addMember(fd); // first member in the channel
-        //     channels[channel_name].addOperator(fd); // first member if the operator
-        // }
     if (is_new) {
         channels[channel_name] = Channel(channel_name);
         if (keys.size() > i && !keys[i].empty())
