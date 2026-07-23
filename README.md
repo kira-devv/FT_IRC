@@ -335,28 +335,8 @@ MODE #general -o john
 * No threads used
 * RFC 1459 inspired implementation
 
----
 
-# Resources
-
-### IRC Documentation
-
-* RFC 1459 – Internet Relay Chat Protocol
-* RFC 2810 – IRC Architecture
-* RFC 2811 – Channel Management
-* RFC 2812 – Client Protocol
-
-### Socket Programming
-
-* Beej's Guide to Network Programming
-* Linux Manual Pages (`man socket`, `man poll`, `man bind`, `man listen`, `man accept`)
-
-### AI Usage
-* We used AI as an assistant during development. Here is what we used it for:
-* Understanding the IRC protocol — we asked it to explain parts of RFC 1459 in simple terms, like how registration works and how channel modes work.
-* Debugging — when something was not working, we describe the problem and it helps us find the cause to fix it.
-
-### C++
+## C++
 
 * cppreference.com
 * cplusplus.com
