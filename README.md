@@ -1,6 +1,6 @@
 *This project has been created as part of the 42 curriculum by [kira-devv] [eabourao] [asalaoui].*
 
-# ft_irc — an IRC server in C++98
+# ChatBox — an IRC server in C++98
 
 > A single-threaded, non-blocking IRC server built on raw TCP sockets and `poll()`.
 > Real IRC clients (irssi, HexChat, WeeChat, `nc`) can connect to it, register, join channels, chat, and manage channels as operators.
@@ -48,7 +48,7 @@ Everything is plain text, one command per line, terminated by `\r\n`:
 └──────── prefix ─────┘ └command┘ └target┘ └── trailing ──┘
 ```
 
-**ft_irc** asks us to write the *server* side of this protocol — no client, no server-to-server networking — in C++98, without threads, without forking, and with **all I/O non-blocking through a single `poll()`**.
+**ChatBox** asks us to write the *server* side of this protocol — no client, no server-to-server networking — in C++98, without threads, without forking, and with **all I/O non-blocking through a single `poll()`**.
 
 ---
 
@@ -56,7 +56,7 @@ Everything is plain text, one command per line, terminated by `\r\n`:
 
 Four terminals: the server, two users connected with `nc`, and the bonus bot. Alice creates `#general` (so she becomes its operator), sets a topic and a channel key, Bob joins and chats, and the bot answers `!joke`.
 
-![ft_irc demo session](docs/demo.svg)
+![ChatBox demo session](docs/demo.svg)
 
 > The image was generated from the real output of a local session (`ircserv`, two `nc` clients and `ircbot`).
 > 🟧 orange = what the user typed · 🟦 blue = server numeric replies · ⬜ white = messages relayed from other users · 🟨 yellow = server log.
